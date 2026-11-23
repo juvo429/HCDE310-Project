@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MY MEAL PLAN</title>
+  <style>
+    :root {
+      /* Palette */
+      --primary: #4B5242;    /* Kelp: logo, labels, buttons, icons */
+      --secondary: #9DAE8F;  /* Rooftop Garden: highlights, hover borders, slider */
+      --accent: #A86658;     /* Dried Tomatoes: cost / price elements */
+      --accent-tint: #F6ECE8;
+
+      /* Neutrals */
+      --text: #1A2223;       /* Satin Deep Black: body text */
+      --bg: #FAF9F2;         /* page background (warm white) */
+      --white: #ffffff;      /* cards and panels */
+      --tint: #EEEDDB;       /* Cannoli Cream: hover fills, image placeholders */
+      --soft: #D5DDCC;       /* soft borders (light Rooftop Garden) */
+      --line: #E5E4D6;       /* dividers */
+      --placeholder: #DAD9C6;
+      --img-bg: #DDE4D5;     /* image placeholders (light Rooftop Garden) */
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* ---------- Top nav ---------- */
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 14px 32px;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .browse {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 1 260px;
+      padding: 8px 16px;
+      border: 1.5px solid var(--soft);
+      border-radius: 999px;
+      color: var(--text);
+      transition: border-color .15s, background .15s;
+    }
+    .browse:hover { border-color: var(--secondary); background: var(--tint); }
+    .browse svg { width: 16px; height: 16px; }
+
+    .price-range {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 320px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .track {
+      position: relative;
+      flex: 1;
+      height: 4px;
+      background: var(--soft);
+      border-radius: 2px;
+    }
+    .track .fill {
+      position: absolute;
+      left: 25%;
+      right: 25%;
+      top: 0; bottom: 0;
+      background: var(--secondary);
+      border-radius: 2px;
+    }
+    .knob {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2px solid var(--primary);
+      transform: translate(-50%, -50%);
+      transition: transform .15s, background .15s;
+    }
+    .knob:hover { transform: translate(-50%, -50%) scale(1.25); background: var(--tint); }
+    .knob.left { left: 25%; }
+    .knob.right { left: 75%; }
+
+    .nav-icons { display: flex; gap: 8px; margin-left: auto; }
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: var(--text);
+      transition: background .15s, color .15s;
+    }
+    .icon-btn:hover { background: var(--tint); color: var(--primary); }
+    .icon-btn svg { width: 22px; height: 22px; }
+
+    /* ---------- Layout ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 24px;
+      max-width: 1400px;
+      margin: 32px auto;
+      padding: 0 32px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 12px rgba(75, 82, 66, 0.06);
+      padding: 28px 28px 32px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .header h1 { font-size: 1.6rem; font-weight: 600; color: var(--text); letter-spacing: 0.02em; }
+
+    .week-view {
+      padding: 8px 18px;
+      border: 1.5px solid var(--primary);
+      border-radius: 999px;
+      color: var(--primary);
+      font-weight: 600;
+      transition: background .15s, color .15s;
+    }
+    .week-view:hover { background: var(--primary); color: var(--white); }
+
+    /* ---------- Calendar ---------- */
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(110px, 1fr));
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    .day { display: flex; flex-direction: column; min-height: 460px; border-right: 1.5px solid var(--line); }
+    .day:last-child { border-right: none; }
+
+    .day h2 {
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--tint);
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .drop {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+      transition: background .15s, box-shadow .15s;
+    }
+    .drop.over { background: var(--tint); box-shadow: inset 0 0 0 2px var(--secondary); }
+
+    /* ---------- Mini card ---------- */
+    .mini {
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--white);
+      cursor: grab;
+      user-select: none;
+      transition: border-color .15s, box-shadow .15s, transform .15s;
+    }
+    .mini:hover {
+      border-color: var(--secondary);
+      box-shadow: 0 4px 12px rgba(75, 82, 66, 0.12);
+      transform: translateY(-2px);
+    }
+    .mini:active { cursor: grabbing; }
+    .mini.dragging { opacity: 0.4; }
+
+    .mini-img { aspect-ratio: 4 / 3; background: var(--img-bg); border-bottom: 1.5px solid var(--line); }
+    .mini-img svg { width: 100%; height: 100%; display: block; }
+    .mini p { padding: 6px 8px; font-size: 0.82rem; font-weight: 600; color: var(--text); }
+
+    /* ---------- Saved Recipes ---------- */
+    .sidebar { position: sticky; top: 24px; transition: box-shadow .15s; }
+    .sidebar.over { box-shadow: 0 0 0 2px var(--secondary); }
+    .sidebar h2 { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+
+    .tools { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      padding: 7px 14px;
+      border: 1.5px solid var(--soft);
+      border-radius: 999px;
+      color: var(--text);
+      transition: border-color .15s, background .15s;
+    }
+    .search:hover { border-color: var(--secondary); background: var(--tint); }
+    .search svg { width: 15px; height: 15px; }
+
+    .filter {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      color: var(--text);
+      transition: background .15s, color .15s;
+    }
+    .filter:hover { background: var(--tint); color: var(--primary); }
+    .filter svg { width: 20px; height: 20px; }
+
+    .saved-list { display: flex; flex-direction: column; gap: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- Top nav -->
+  <nav class="nav">
+    <div class="logo">APP LOGO</div>
+
+    <button class="browse">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      Browse
+    </button>
+
+    <div class="price-range">
+      <span>$</span>
+      <div class="track">
+        <div class="fill"></div>
+        <button class="knob left" aria-label="min"></button>
+        <button class="knob right" aria-label="max"></button>
+      </div>
+      <span>$$$</span>
+    </div>
+
+    <div class="nav-icons">
+      <button class="icon-btn" aria-label="calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 19c1.5-3 4-4 6.5-4s5 1 6.5 4"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <!-- Calendar -->
+    <main class="panel">
+      <div class="header">
+        <h1>MY MEAL PLAN</h1>
+        <button class="week-view">week view</button>
+      </div>
+
+      <div class="calendar">
+        <div class="day"><h2>Monday</h2><div class="drop" data-count="2"></div></div>
+        <div class="day"><h2>Tuesday</h2><div class="drop" data-count="1"></div></div>
+        <div class="day"><h2>Wednesday</h2><div class="drop" data-count="1"></div></div>
+        <div class="day"><h2>Thursday</h2><div class="drop" data-count="1"></div></div>
+        <div class="day"><h2>Friday</h2><div class="drop" data-count="2"></div></div>
+        <div class="day"><h2>Saturday</h2><div class="drop" data-count="2"></div></div>
+        <div class="day"><h2>Sunday</h2><div class="drop" data-count="0"></div></div>
+      </div>
+    </main>
+
+    <!-- Saved Recipes -->
+    <aside class="panel sidebar" id="sidebar">
+      <h2>Saved Recipes</h2>
+      <div class="tools">
+        <button class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+          Search
+        </button>
+        <button class="filter" aria-label="filter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5"/></svg>
+        </button>
+      </div>
+      <div class="saved-list" id="saved"></div>
+    </aside>
+  </div>
+
+  <template id="mini-template">
+    <div class="mini" draggable="true">
+      <div class="mini-img">
+        <svg viewBox="0 0 120 90" preserveAspectRatio="none">
+          <line x1="0" y1="0" x2="120" y2="90" stroke="#9DAE8F" stroke-width="0.6" vector-effect="non-scaling-stroke"/>
+          <line x1="120" y1="0" x2="0" y2="90" stroke="#9DAE8F" stroke-width="0.6" vector-effect="non-scaling-stroke"/>
+        </svg>
+      </div>
+      <p>meal_name</p>
+    </div>
+  </template>
+
+  <script>
+    const tpl = document.getElementById('mini-template');
+    const saved = document.getElementById('saved');
+    const sidebar = document.getElementById('sidebar');
+    const makeCard = () => tpl.content.firstElementChild.cloneNode(true);
+
+    // Fill the calendar and saved list to match the sketch
+    document.querySelectorAll('.drop').forEach(drop => {
+      for (let i = 0; i < +drop.dataset.count; i++) drop.appendChild(makeCard());
+    });
+    for (let i = 0; i < 3; i++) saved.appendChild(makeCard());
+
+    // Drag & drop:
+    //  - from Saved Recipes into a day -> copies the recipe
+    //  - from one day to another      -> moves it
+    //  - from a day back to Saved     -> removes it from the plan
+    let dragged = null;
+
+    document.addEventListener('dragstart', e => {
+      const card = e.target.closest('.mini');
+      if (!card) return;
+      dragged = card;
+      card.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'copyMove';
+      e.dataTransfer.setData('text/plain', '');
+    });
+
+    document.addEventListener('dragend', () => {
+      if (dragged) dragged.classList.remove('dragging');
+      dragged = null;
+      document.querySelectorAll('.over').forEach(el => el.classList.remove('over'));
+    });
+
+    document.querySelectorAll('.drop').forEach(drop => {
+      drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+      drop.addEventListener('dragleave', e => {
+        if (!drop.contains(e.relatedTarget)) drop.classList.remove('over');
+      });
+      drop.addEventListener('drop', e => {
+        e.preventDefault();
+        drop.classList.remove('over');
+        if (!dragged) return;
+        const fromSaved = saved.contains(dragged);
+        drop.appendChild(fromSaved ? makeCard() : dragged);
+      });
+    });
+
+    sidebar.addEventListener('dragover', e => {
+      if (dragged && !saved.contains(dragged)) { e.preventDefault(); sidebar.classList.add('over'); }
+    });
+    sidebar.addEventListener('dragleave', e => {
+      if (!sidebar.contains(e.relatedTarget)) sidebar.classList.remove('over');
+    });
+    sidebar.addEventListener('drop', e => {
+      e.preventDefault();
+      sidebar.classList.remove('over');
+      if (dragged && !saved.contains(dragged)) dragged.remove();
+    });
+  </script>
+
+</body>
+</html>
