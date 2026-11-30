@@ -16,7 +16,14 @@
 We decided to add an additional json to supplement more pricing information that BLS lacks, we'll probably need to manually add more data going on but the app goes through the process of combing through BLS for prices first and supplementing missing data with our additional json.
 
 ## Test plan
-(Dec 4 deadline)
-# User 1:
-# User 2:
-# User 3:
+# Date:
+December 3rd
+# User 1: 
+Ali
+# User 2: 
+Eric
+# User 3: 
+Hannah
+
+# One change
+Dec 7 deadline to make the 1 change
