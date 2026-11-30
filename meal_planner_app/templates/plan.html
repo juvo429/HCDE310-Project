@@ -1,1 +1,77 @@
-{% extends 'base.html' %}{% block content %}<section class="section plan-page"><div class="section-head"><h1>My Meal Plan</h1><a class="outline" href="/">Browse meals</a></div><div class="week-grid">{% for day, meals in plan.items() %}<div class="day"><h3>{{ day }}</h3>{% for meal in meals %}<a class="planned" href="{{ url_for('details', meal_id=meal.idMeal) }}"><img src="{{ meal.strMealThumb }}"><span>{{ meal.strMeal }}</span></a><form method="post" action="/plan/remove"><input type="hidden" name="day" value="{{ day }}"><input type="hidden" name="meal_id" value="{{ meal.idMeal }}"><button class="remove">Remove</button></form>{% endfor %}</div>{% endfor %}</div><aside class="saved-side"><h2>Saved recipes</h2><p>Open a recipe to add it to a day.</p><div class="saved-mini">{% for meal in saved %}<a href="{{ url_for('details', meal_id=meal.idMeal) }}"><img src="{{ meal.strMealThumb }}"><span>{{ meal.strMeal }}</span></a>{% else %}<p>No saved meals yet.</p>{% endfor %}</div></aside></section>{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="section plan-page">
+
+    <div class="section-head">
+        <h1>My Meal Plan</h1>
+        <a class="outline" href="/">Browse meals</a>
+    </div>
+
+    <div class="week-grid">
+
+        {% for day, meals in plan.items() %}
+
+        <div class="day">
+            <h3>{{ day }}</h3>
+
+            {% for meal in meals %}
+
+            <a
+                class="planned"
+                href="{{ url_for('details', meal_id=meal.idMeal) }}"
+            >
+                <img src="{{ meal.strMealThumb }}">
+                <span>{{ meal.strMeal }}</span>
+            </a>
+
+            <form method="post" action="/plan/remove">
+                <input
+                    type="hidden"
+                    name="day"
+                    value="{{ day }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="meal_id"
+                    value="{{ meal.idMeal }}"
+                >
+
+                <button class="remove">Remove</button>
+            </form>
+
+            {% endfor %}
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <aside class="saved-side">
+        <h2>Saved recipes</h2>
+        <p>Open a recipe to add it to a day.</p>
+
+        <div class="saved-mini">
+
+            {% for meal in saved %}
+
+            <a href="{{ url_for('details', meal_id=meal.idMeal) }}">
+                <img src="{{ meal.strMealThumb }}">
+                <span>{{ meal.strMeal }}</span>
+            </a>
+
+            {% else %}
+
+            <p>No saved meals yet.</p>
+
+            {% endfor %}
+
+        </div>
+    </aside>
+
+</section>
+
+{% endblock %}
