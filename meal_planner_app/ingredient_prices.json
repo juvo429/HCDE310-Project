@@ -1,0 +1,93 @@
+{
+  "updated_month": "2026-11",
+  "prices": {
+    "APU0000712311": {
+      "series_id": "APU0000712311",
+      "item_name": "Tomatoes, field grown",
+      "price": 2.084,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-11"
+    },
+    "APU0000706111": {
+      "series_id": "APU0000706111",
+      "item_name": "Chicken, fresh, whole",
+      "price": 2.026,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-11"
+    },
+    "APU0000701312": {
+      "series_id": "APU0000701312",
+      "item_name": "Rice, white, long grain, uncooked",
+      "price": 1.101,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-11"
+    },
+    "APU0000712112": {
+      "series_id": "APU0000712112",
+      "item_name": "Potatoes, white",
+      "price": 0.99,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-11"
+    },
+    "APU0000715211": {
+      "series_id": "APU0000715211",
+      "item_name": "Sugar, white",
+      "price": 1.001,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-11"
+    },
+    "APU0000FF1101": {
+      "series_id": "APU0000FF1101",
+      "item_name": "Chicken breast, boneless",
+      "price": 4.099,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-11"
+    },
+    "APU0000708111": {
+      "series_id": "APU0000708111",
+      "item_name": "Eggs, grade A, large",
+      "price": 2.32,
+      "unit": "per dozen",
+      "period": "October 2026",
+      "fetched_month": "2026-11"
+    },
+    "APU0000702111": {
+      "series_id": "APU0000702111",
+      "item_name": "Bread, white, pan",
+      "price": 1.861,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-11"
+    },
+    "APU0000709112": {
+      "series_id": "APU0000709112",
+      "item_name": "Milk, fresh, whole, fortified",
+      "price": 4.101,
+      "unit": "per gallon",
+      "period": "October 2026",
+      "fetched_month": "2026-11"
+    },
+    "APU0000701111": {
+      "series_id": "APU0000701111",
+      "item_name": "Flour, white, all purpose",
+      "price": 0.536,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-11"
+    },
+    "APU0000704111": {
+      "series_id": "APU0000704111",
+      "item_name": "Bacon, sliced",
+      "price": 6.686,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-11"
+    }
+  }
+}

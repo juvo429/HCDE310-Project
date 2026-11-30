@@ -1,0 +1,348 @@
+{
+  "updated_month": "2026-11",
+  "source": "Gemini-assisted web research",
+  "prices": {
+    "avocados": {
+      "item_name": "Fresh Hass Avocados",
+      "price": 0.73,
+      "unit": "per each",
+      "source": "Walmart (Federal Way Supercenter #3794 - single-retailer price)",
+      "source_url": "https://www.walmart.com/store/3794-federal-way-wa/produce-market",
+      "location": "Federal Way, WA, USA (Seattle Metro)",
+      "research_date": "2026-11-30"
+    },
+    "baking powder": {
+      "item_name": "Great Value Double Acting Baking Powder (8.1 oz)",
+      "price": 0.27,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Double-Acting-Baking-Powder-8-1-oz/16627955",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "beans": {
+      "item_name": "Great Value Black Beans (15 oz Can)",
+      "price": 0.06,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Black-Beans-15-oz-Can/10534038",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "bell peppers": {
+      "item_name": "Fresh Bell Peppers",
+      "price": 0.99,
+      "unit": "per each",
+      "source": "Walmart (Federal Way Supercenter #3794 - single-retailer price)",
+      "source_url": "https://www.walmart.com/store/3794-federal-way-wa/produce-market",
+      "location": "Federal Way, WA, USA (Seattle Metro)",
+      "research_date": "2026-11-30"
+    },
+    "black pepper": {
+      "item_name": "Great Value Ground Black Pepper (3 oz)",
+      "price": 1.19,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Ground-Black-Pepper-3-oz/44662573",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "broccoli": {
+      "item_name": "Fresh Whole Green Broccoli Crowns",
+      "price": 1.83,
+      "unit": "per each",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/browse/food/fall-foods/976759_1567409_6592518",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "butter": {
+      "item_name": "Great Value Unsalted Butter (16 oz)",
+      "price": 3.06,
+      "unit": "per lb",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://findhomegrown.com/blog/how-much-to-sell-toffee-for",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "canned tomatoes": {
+      "item_name": "Great Value Diced Tomatoes in Tomato Juice (14.5 oz Can)",
+      "price": 0.07,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Diced-Tomatoes-in-Tomato-Juice-14-5-oz-Can/10450990",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "carrots": {
+      "item_name": "Fresh Produce Baby Peeled Carrots",
+      "price": 0.93,
+      "unit": "per lb",
+      "source": "Walmart (Federal Way Supercenter #3794 - single-retailer price)",
+      "source_url": "https://www.walmart.com/store/3794-federal-way-wa/produce-market",
+      "location": "Federal Way, WA, USA (Seattle Metro)",
+      "research_date": "2026-11-30"
+    },
+    "celery": {
+      "item_name": "Fresh Whole Celery",
+      "price": 0.97,
+      "unit": "per each",
+      "source": "Walmart (Federal Way Supercenter #3794 - single-retailer price)",
+      "source_url": "https://www.walmart.com/store/3794-federal-way-wa/produce-market",
+      "location": "Federal Way, WA, USA (Seattle Metro)",
+      "research_date": "2026-11-30"
+    },
+    "chickpeas": {
+      "item_name": "Great Value Garbanzos Chick Peas (15.5 oz Can)",
+      "price": 0.06,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Garbanzos-Chick-Peas-15-5-oz/10534041",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "cinnamon": {
+      "item_name": "Great Value Ground Cinnamon (4.2 oz)",
+      "price": 1.01,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Ground-Cinnamon-4-2-oz/349500889",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "coconut milk": {
+      "item_name": "Great Value Coconut Milk (13.5 fl oz Can)",
+      "price": 0.17,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Coconut-Milk-13-5-fl-oz-Can/1522874513",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "cornstarch": {
+      "item_name": "Great Value Corn Starch (16 oz)",
+      "price": 0.13,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Corn-Starch-16-oz/664106906",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "cream cheese": {
+      "item_name": "Great Value Cream Cheese Brick (16 oz total)",
+      "price": 0.19,
+      "unit": "per oz",
+      "source": "Walmart (Federal Way Supercenter #3794 - single-retailer price)",
+      "source_url": "https://www.walmart.com/store/3794-federal-way-wa/deli",
+      "location": "Federal Way, WA, USA (Seattle Metro)",
+      "research_date": "2026-11-30"
+    },
+    "dried oregano": {
+      "item_name": "Great Value Oregano Leaves (0.87 oz)",
+      "price": 1.22,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Oregano-Leaves-0-87-oz/631368530",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "flour tortillas": {
+      "item_name": "Mission Super Soft Flour Tortillas, Soft Taco Size (10 Count)",
+      "price": 0.28,
+      "unit": "per each",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/c/kp/day-food-supply",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "ground turkey": {
+      "item_name": "Butterball All Natural Fresh Ground Turkey, 93/7% (1 lb Tray)",
+      "price": 5.56,
+      "unit": "per lb",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/c/kp/caribou-meat",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "heavy cream": {
+      "item_name": "Great Value Heavy Whipping Cream (32 fl oz)",
+      "price": 0.14,
+      "unit": "per fl oz",
+      "source": "Walmart (Federal Way Supercenter #3794 - single-retailer price)",
+      "source_url": "https://www.walmart.com/store/3794-federal-way-wa/bakery",
+      "location": "Federal Way, WA, USA (Seattle Metro)",
+      "research_date": "2026-11-30"
+    },
+    "ketchup": {
+      "item_name": "Great Value Tomato Ketchup (38 oz)",
+      "price": 0.05,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Tomato-Ketchup-38-oz/44391309",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "lemons": {
+      "item_name": "Fresh Bulk Yellow Lemons",
+      "price": 0.68,
+      "unit": "per each",
+      "source": "Walmart (Federal Way Supercenter #3794 - single-retailer price)",
+      "source_url": "https://www.walmart.com/store/3794-federal-way-wa/bakery",
+      "location": "Federal Way, WA, USA (Seattle Metro)",
+      "research_date": "2026-11-30"
+    },
+    "lentils": {
+      "item_name": "Great Value Lentils (1 lb)",
+      "price": 1.92,
+      "unit": "per lb",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Lentils-1-lb/545884744",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "mayonnaise": {
+      "item_name": "Great Value Mayonnaise (30 fl oz)",
+      "price": 0.1,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://findhomegrown.com/blog/how-much-to-sell-deviled-eggs-for",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "mozzarella cheese": {
+      "item_name": "Great Value Low-Moisture Part-Skim Mozzarella Finely Shredded Cheese (8 oz Bag)",
+      "price": 0.25,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/i/recipes/Pepperoni-Pizza-Skillet-Bake/2630180?povid=recipe_library_POV_card_Pepperoni-Pizza-Skillet-Bake",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "mushrooms": {
+      "item_name": "Freshness Guaranteed Sliced White Mushrooms (8 oz)",
+      "price": 0.27,
+      "unit": "per oz",
+      "source": "Walmart (Federal Way Supercenter #3794 - single-retailer price)",
+      "source_url": "https://www.walmart.com/store/3794-federal-way-wa/produce-market",
+      "location": "Federal Way, WA, USA (Seattle Metro)",
+      "research_date": "2026-11-30"
+    },
+    "mustard": {
+      "item_name": "Great Value Yellow Mustard (20 oz Squeeze Bottle)",
+      "price": 0.05,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Yellow-Mustard-20-oz-Squeeze-Bottle/43711099",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "olive oil": {
+      "item_name": "Great Value Classic Olive Oil (17 fl oz)",
+      "price": 0.35,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/c/kp/oil-based-products",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "onions": {
+      "item_name": "Fresh Yellow Onions (3 lb Bag)",
+      "price": 0.61,
+      "unit": "per lb",
+      "source": "Walmart (Federal Way Supercenter #3794 - single-retailer price)",
+      "source_url": "https://www.walmart.com/store/3794-federal-way-wa/produce-market",
+      "location": "Federal Way, WA, USA (Seattle Metro)",
+      "research_date": "2026-11-30"
+    },
+    "paprika": {
+      "item_name": "Great Value Paprika (2.5 oz)",
+      "price": 0.42,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/browse/food/paprika/great-value/976759_976794_3029941_3576286_4755307/YnJhbmQ6R3JlYXQgVmFsdWUie",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "parmesan cheese": {
+      "item_name": "Great Value Grated Parmesan Cheese (8 oz Shaker)",
+      "price": 0.39,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/c/kp/greated",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "red onions": {
+      "item_name": "Fresh Whole Red Onion",
+      "price": 0.96,
+      "unit": "per lb",
+      "source": "Walmart (Federal Way Supercenter #3794 - single-retailer price)",
+      "source_url": "https://www.walmart.com/store/3794-federal-way-wa/produce-market",
+      "location": "Federal Way, WA, USA (Seattle Metro)",
+      "research_date": "2026-11-30"
+    },
+    "salt": {
+      "item_name": "Morton Iodized Table Salt (26 oz)",
+      "price": 0.07,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Morton-Iodized-Salt-26-oz/10448936",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "soy sauce": {
+      "item_name": "Signature SELECT Soy Sauce (10 fl oz)",
+      "price": 0.25,
+      "unit": "per fl oz",
+      "source": "Safeway (single-retailer price)",
+      "source_url": "https://www.safeway.com/shop/aisles/condiments-spice-bake/sauce-marinades-mixes.html",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "spinach": {
+      "item_name": "Marketside Fresh Spinach (10 oz Bag)",
+      "price": 0.2,
+      "unit": "per oz",
+      "source": "Walmart (Federal Way Supercenter #3794 - single-retailer price)",
+      "source_url": "https://www.walmart.com/store/3794-federal-way-wa/produce-market",
+      "location": "Federal Way, WA, USA (Seattle Metro)",
+      "research_date": "2026-11-30"
+    },
+    "tomato paste": {
+      "item_name": "Great Value Tomato Paste (6 oz)",
+      "price": 0.15,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/Great-Value-Tomato-Paste-6-oz/10415519",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "tuna": {
+      "item_name": "Great Value Chunk Light Tuna in Water (5 oz, 4 Pack)",
+      "price": 0.19,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/c/kp/sea-water",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "vanilla extract": {
+      "item_name": "Great Value Pure Vanilla Extract (2 fl oz)",
+      "price": 2.69,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/browse/food/vanilla-extract/great-value/976759_976780_9959366_5020530_1343575/YnJhbmQ6R3JlYXQgVmFsdWUie",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    },
+    "vegetable oil": {
+      "item_name": "Great Value Vegetable Oil (48 fl oz Bottle)",
+      "price": 0.08,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/c/kp/oil-based-products",
+      "location": "United States",
+      "research_date": "2026-11-30"
+    }
+  }
+}

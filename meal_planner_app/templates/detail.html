@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<article class="detail">
+    <a class="back" href="javascript:history.back()">← Back to results</a>
+
+    <div class="detail-title">
+        <h1>{{ meal.strMeal }}</h1>
+        <form action="{{ url_for('toggle_favorite', meal_id=meal.idMeal) }}" method="post">
+            <button class="save-btn">
+                {{ 'Saved ✓' if meal.idMeal in favorites else 'Save ♧' }}
+            </button>
+        </form>
+    </div>
+
+    <img class="detail-photo" src="{{ meal.strMealThumb }}" alt="{{ meal.strMeal }}">
+
+    <div class="meta-cost">
+        <div>
+            <b>Category:</b> {{ meal.strCategory }}<br>
+            <b>Area:</b> {{ meal.strArea }}
+        </div>
+        <div class="total">
+            Estimated tracked-ingredient cost
+            <strong>
+                {% if priced_count %}
+                    ${{ '%.2f'|format(total) }}
+                {% else %}
+                    Unavailable
+                {% endif %}
+            </strong>
+            <small>{{ priced_count }} of {{ ingredient_count }} ingredients priced</small>
+        </div>
+    </div>
+
+    <p class="price-note">
+        BLS prices are U.S. city averages. Supplemental prices are grocery-price research
+        and may represent a single retailer. Only ingredients with compatible units are included.
+    </p>
+
+    <h2>Ingredients</h2>
+    <div class="ingredient-list">
+        {% for item in ingredients %}
+        <div class="ingredient">
+            <span>
+                {{ loop.index }}. {{ item.name }}
+                {% if item.measure %}<small> — {{ item.measure }}</small>{% endif %}
+            </span>
+            <span>
+                {% if item.cost is not none %}
+                    ${{ '%.2f'|format(item.cost) }}
+                    <small>
+                        {% if item.price_source == 'BLS' %}
+                            BLS average · {{ item.price_period }}
+                        {% else %}
+                            Supplemental · {{ item.price_source_detail }}
+                            {% if item.price_location %} · {{ item.price_location }}{% endif %}
+                            {% if item.price_url %}
+                                · <a href="{{ item.price_url }}" target="_blank" rel="noopener">Source</a>
+                            {% endif %}
+                        {% endif %}
+                    </small>
+                {% else %}
+                    Price unavailable
+                {% endif %}
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h2>Recipe</h2>
+    <div class="instructions">{{ meal.strInstructions }}</div>
+
+    <div class="add-plan">
+        <h3>Add to your meal plan</h3>
+        <form action="{{ url_for('plan') }}" method="post">
+            <input type="hidden" name="meal_id" value="{{ meal.idMeal }}">
+            <select name="day">
+                {% for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
+                    <option>{{ day }}</option>
+                {% endfor %}
+            </select>
+            <button class="primary">Add meal</button>
+        </form>
+    </div>
+</article>
+{% endblock %}
