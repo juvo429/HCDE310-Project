@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MY MEAL PLAN</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    /* ---------- Layout ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 24px;
+      max-width: 1400px;
+      margin: 32px auto;
+      padding: 0 32px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 12px rgba(75, 82, 66, 0.06);
+      padding: 28px 28px 32px;
+      min-width: 0;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px 16px;
+      margin-bottom: 20px;
+    }
+    .header h1 { font-size: 1.6rem; font-weight: 600; color: var(--text); letter-spacing: 0.02em; }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .stepper { display: flex; align-items: center; gap: 4px; }
+    .step-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      color: var(--primary);
+      transition: background .15s;
+    }
+    .step-btn:hover { background: var(--tint); }
+    .step-btn svg { width: 18px; height: 18px; }
+    .range-label { min-width: 170px; text-align: center; font-weight: 600; color: var(--text); }
+
+    .seg {
+      display: flex;
+      border: 1.5px solid var(--primary);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .seg button {
+      padding: 7px 16px;
+      color: var(--primary);
+      font-weight: 600;
+      transition: background .15s, color .15s;
+    }
+    .seg button:hover { background: var(--tint); }
+    .seg button[aria-pressed="true"] { background: var(--primary); color: var(--white); }
+
+    #cal { border: 1.5px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
+
+    /* ---------- Week view ---------- */
+    .week { display: grid; grid-template-columns: repeat(7, minmax(120px, 1fr)); min-width: 840px; }
+
+    .day { display: flex; flex-direction: column; min-height: 480px; border-right: 1.5px solid var(--line); transition: background .15s; }
+    .day:last-child { border-right: none; }
+    .day.over { background: #FCFBF3; }
+
+    .day h2 {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--tint);
+      border-bottom: 1.5px solid var(--line);
+    }
+    .day h2 b { font-size: 1.15rem; color: var(--text); }
+    .day.is-today h2 { background: var(--primary); color: var(--soft); }
+    .day.is-today h2 b { color: var(--white); }
+    .day.past .drop { background: #FCFCF8; }
+
+    .drop {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    /* Grey bar showing where the dragged recipe will land */
+    .drop-indicator {
+      flex-shrink: 0;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--drop-bar);
+      box-shadow: 0 0 0 2px rgba(169, 172, 164, 0.25);
+    }
+
+    .day-total {
+      padding: 6px 10px;
+      border-bottom: 1.5px solid var(--line);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .mini .remove {
+      position: absolute;
+      top: 6px; right: 6px;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--white);
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      font-size: 0.95rem;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity .15s, background .15s, color .15s;
+    }
+    .mini:hover .remove, .mini .remove:focus-visible { opacity: 1; }
+    .mini .remove:hover { background: var(--primary); color: var(--white); }
+
+    /* ---------- Month view ---------- */
+    .month { display: grid; grid-template-columns: repeat(7, minmax(100px, 1fr)); min-width: 720px; }
+    .mhead {
+      padding: 8px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--tint);
+      border-bottom: 1.5px solid var(--line);
+    }
+    .mcell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 116px;
+      padding: 6px;
+      border-right: 1.5px solid var(--line);
+      border-bottom: 1.5px solid var(--line);
+      transition: background .15s, box-shadow .15s;
+    }
+    .mcell:nth-child(7n) { border-right: none; }
+    .mcell.out { background: #FBFBF6; }
+    .mcell.out .mdate { color: #A9ACA4; }
+    .mcell.over { background: var(--tint); box-shadow: inset 0 0 0 2px var(--secondary); }
+
+    .mcell-top { display: flex; justify-content: space-between; align-items: center; }
+    .mdate {
+      min-width: 26px; height: 26px;
+      padding: 0 4px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background .15s;
+    }
+    .mdate:hover { background: var(--tint); }
+    .mcell.is-today .mdate { background: var(--primary); color: var(--white); }
+
+    .madd {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.3;
+      transition: opacity .15s, background .15s, color .15s;
+    }
+    .mcell:hover .madd, .madd:focus-visible { opacity: 1; }
+    .madd:hover { background: var(--primary); color: var(--white); }
+
+    .chip {
+      padding: 3px 6px;
+      border-left: 3px solid var(--secondary);
+      border-radius: 4px;
+      background: var(--tint);
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: grab;
+      user-select: none;
+      transition: background .15s, opacity .15s;
+    }
+    .chip:hover { background: var(--soft); }
+    .chip.dragging { opacity: 0.35; }
+    .more { align-self: flex-start; font-size: 0.76rem; font-weight: 600; color: var(--primary); padding: 1px 4px; border-radius: 4px; }
+    .more:hover { background: var(--tint); text-decoration: underline; }
+
+    /* ---------- "Add meal" picker (month view) ---------- */
+    .picker {
+      position: absolute;
+      z-index: 20;
+      width: 250px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--white);
+      border: 1.5px solid var(--soft);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(75, 82, 66, 0.18);
+    }
+    .picker h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; }
+    .picker ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .picker li button {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background .15s;
+    }
+    .picker li button:hover { background: var(--tint); }
+    .picker li span { color: var(--accent); }
+    .picker p { font-size: 0.85rem; color: var(--muted); }
+    .picker p a { color: var(--primary); font-weight: 600; text-decoration: underline; }
+
+    /* ---------- Saved Recipes ---------- */
+    .sidebar { position: sticky; top: 24px; transition: box-shadow .15s, background .15s; }
+    .sidebar.over { box-shadow: 0 0 0 2px var(--accent); background: var(--accent-tint); }
+    .sidebar h2 { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+
+    .tools { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      padding: 7px 14px;
+      border: 1.5px solid var(--soft);
+      border-radius: 999px;
+      transition: border-color .15s, background .15s;
+    }
+    .search:hover { border-color: var(--secondary); background: var(--tint); }
+    .search:focus-within { border-color: var(--primary); background: var(--white); }
+    .search svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .search input { flex: 1; min-width: 0; border: none; outline: none; background: none; }
+
+    .filter {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      color: var(--text);
+      transition: background .15s, color .15s;
+    }
+    .filter:hover { background: var(--tint); color: var(--primary); }
+    .filter svg { width: 20px; height: 20px; }
+
+    .saved-list { display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 260px); overflow-y: auto; padding: 2px; }
+    .saved-list .mini { flex-shrink: 0; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 0 16px; }
+      .sidebar { position: static; }
+      .saved-list { flex-direction: row; overflow-x: auto; max-height: none; }
+      .saved-list .mini { flex: 0 0 140px; }
+    }
+    @media (max-width: 720px) { .panel { padding: 20px 16px 24px; } }
+  </style>
+</head>
+<body>
+
+  <nav id="nav"></nav>
+
+  <div class="layout">
+    <!-- Calendar -->
+    <main class="panel">
+      <div class="header">
+        <h1>MY MEAL PLAN</h1>
+        <div class="controls">
+          <button class="outline-btn" id="today-btn">Today</button>
+          <div class="stepper">
+            <button class="step-btn" id="prev" aria-label="Previous">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg>
+            </button>
+            <span class="range-label" id="range-label" aria-live="polite"></span>
+            <button class="step-btn" id="next" aria-label="Next">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"/></svg>
+            </button>
+          </div>
+          <div class="seg" role="group" aria-label="Calendar view">
+            <button data-view="week" aria-pressed="true">Week</button>
+            <button data-view="month" aria-pressed="false">Month</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="cal"></div>
+    </main>
+
+    <!-- Saved Recipes -->
+    <aside class="panel sidebar" id="sidebar">
+      <h2>Saved Recipes</h2>
+      <div class="tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+          <input type="search" id="saved-filter" placeholder="Search" aria-label="Search saved recipes">
+        </label>
+        <button class="filter" aria-label="filter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5"/></svg>
+        </button>
+      </div>
+      <div class="saved-list" id="saved"></div>
+    </aside>
+  </div>
+
+  <div class="picker" id="picker" hidden></div>
+
+  <script src="common.js"></script>
+  <script>
+    const cal = document.getElementById('cal');
+    const savedEl = document.getElementById('saved');
+    const filterEl = document.getElementById('saved-filter');
+    const picker = document.getElementById('picker');
+    const label = document.getElementById('range-label');
+
+    // Optional deep link: meal-plan.html?view=month&date=2026-12-15
+    const params = new URLSearchParams(location.search);
+    let view = params.get('view') === 'month' ? 'month' : 'week';
+    let anchor = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? fromKey(params.get('date')) : today();   // any date inside the week / month being shown
+
+    const fmt = (d, opts) => d.toLocaleDateString(undefined, opts);
+
+    /* ---------- Rendering ---------- */
+    function render() {
+      closePicker();
+      view === 'week' ? renderWeek() : renderMonth();
+      document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+    }
+
+    function planMini(m, key) {
+      const r = recipe(m.rid);
+      return `<div class="mini" draggable="true" data-kind="plan" data-uid="${m.uid}" data-rid="${r.id}" data-date="${key}">
+        <button class="remove" data-remove aria-label="Remove ${escapeHtml(r.name)} from plan" title="Remove">×</button>
+        <div class="mini-img">${X_IMG}</div>
+        <p>${escapeHtml(r.name)}<small>${fmtPrice(r.price)}</small></p>
+      </div>`;
+    }
+
+    function renderWeek() {
+      const plan = getPlan();
+      const mon = startOfWeek(anchor), sun = addDays(mon, 6), now = today();
+
+      const sameYear = mon.getFullYear() === sun.getFullYear();
+      label.textContent = `${fmt(mon, { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) })} – ${fmt(sun, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+      cal.innerHTML = `<div class="week">${Array.from({ length: 7 }, (_, i) => {
+        const d = addDays(mon, i), key = dateKey(d), items = plan[key] || [];
+        const total = items.reduce((s, m) => s + recipe(m.rid).price, 0);
+        const dateText = (i === 0 || d.getDate() === 1) ? fmt(d, { month: 'short', day: 'numeric' }) : d.getDate();
+        return `<div class="day${sameDay(d, now) ? ' is-today' : ''}${d < now ? ' past' : ''}" data-date="${key}">
+          <h2><span>${fmt(d, { weekday: 'long' })}</span><b>${dateText}</b></h2>
+          <div class="day-total">${items.length ? fmtPrice(total) : '&nbsp;'}</div>
+          <div class="drop" data-date="${key}">${items.map(m => planMini(m, key)).join('')}</div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+
+    function renderMonth() {
+      const plan = getPlan(), now = today();
+      const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+      const daysInMonth = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate();
+      const start = startOfWeek(first);
+      const rows = Math.ceil((((first.getDay() + 6) % 7) + daysInMonth) / 7);
+      label.textContent = fmt(first, { month: 'long', year: 'numeric' });
+
+      const head = Array.from({ length: 7 }, (_, i) => `<div class="mhead">${fmt(addDays(start, i), { weekday: 'short' })}</div>`).join('');
+      const cells = Array.from({ length: rows * 7 }, (_, i) => {
+        const d = addDays(start, i), key = dateKey(d), items = plan[key] || [];
+        const long = fmt(d, { weekday: 'long', month: 'long', day: 'numeric' });
+        const chips = items.slice(0, 3).map(m => {
+          const r = recipe(m.rid);
+          return `<div class="chip" draggable="true" data-kind="plan" data-uid="${m.uid}" data-rid="${r.id}" data-date="${key}" title="${escapeHtml(r.name)} · ${fmtPrice(r.price)}">${escapeHtml(r.name)}</div>`;
+        }).join('');
+        const more = items.length > 3 ? `<button class="more" data-goto="${key}">+${items.length - 3} more</button>` : '';
+        return `<div class="mcell${d.getMonth() !== first.getMonth() ? ' out' : ''}${sameDay(d, now) ? ' is-today' : ''}" data-date="${key}">
+          <div class="mcell-top">
+            <button class="mdate" data-goto="${key}" aria-label="Open week of ${long}" title="Open this week">${d.getDate()}</button>
+            <button class="madd" data-add="${key}" aria-label="Add a meal on ${long}" title="Add a meal">+</button>
+          </div>
+          ${chips}${more}
+        </div>`;
+      }).join('');
+
+      cal.innerHTML = `<div class="month">${head}${cells}</div>`;
+    }
+
+    function renderSaved() {
+      const f = filterEl.value.trim().toLowerCase();
+      const all = getSaved();
+      const ids = all.filter(id => recipe(id).name.toLowerCase().includes(f));
+      savedEl.innerHTML = ids.length
+        ? ids.map(id => {
+            const r = recipe(id);
+            return `<div class="mini" draggable="true" data-kind="saved" data-rid="${r.id}">
+              <div class="mini-img">${X_IMG}</div>
+              <p>${escapeHtml(r.name)}<small>${fmtPrice(r.price)}</small></p>
+            </div>`;
+          }).join('')
+        : `<div class="empty">${all.length ? 'No saved recipes match.' : 'No saved recipes yet. <a href="search.html">Browse recipes</a>'}</div>`;
+    }
+    filterEl.addEventListener('input', renderSaved);
+
+    /* ---------- Plan edits ---------- */
+    function take(plan, key, uid) {
+      const list = plan[key] || [];
+      const i = list.findIndex(m => m.uid === uid);
+      return i >= 0 ? list.splice(i, 1)[0] : null;
+    }
+    function addMeal(key, rid) {
+      const plan = getPlan();
+      (plan[key] ||= []).push({ uid: newUid(), rid });
+      setPlan(plan);
+      render();
+    }
+
+    /* ---------- Navigation + clicks ---------- */
+    function goWeek(date) { view = 'week'; anchor = date; render(); }
+
+    document.getElementById('today-btn').addEventListener('click', () => goWeek(today()));
+    document.getElementById('prev').addEventListener('click', () => step(-1));
+    document.getElementById('next').addEventListener('click', () => step(1));
+    function step(dir) {
+      if (view === 'week') anchor = addDays(anchor, 7 * dir);
+      else {
+        anchor = new Date(anchor.getFullYear(), anchor.getMonth() + dir, 1);
+        const now = today();
+        if (anchor.getMonth() === now.getMonth() && anchor.getFullYear() === now.getFullYear()) anchor = now;
+      }
+      render();
+    }
+    document.querySelectorAll('.seg button').forEach(b =>
+      b.addEventListener('click', () => { view = b.dataset.view; render(); }));
+
+    cal.addEventListener('click', e => {
+      const rm = e.target.closest('[data-remove]');
+      if (rm) {
+        const card = rm.closest('.mini');
+        const plan = getPlan();
+        take(plan, card.dataset.date, card.dataset.uid);
+        setPlan(plan);
+        render();
+        return;
+      }
+      const go = e.target.closest('[data-goto]');
+      if (go) return goWeek(fromKey(go.dataset.goto));
+      const add = e.target.closest('[data-add]');
+      if (add) return openPicker(add, add.dataset.add);
+      const item = e.target.closest('.mini, .chip');
+      if (item) location.href = recipeUrl(item.dataset.rid);
+    });
+    savedEl.addEventListener('click', e => {
+      const item = e.target.closest('.mini');
+      if (item) location.href = recipeUrl(item.dataset.rid);
+    });
+
+    /* ---------- Month view "+" picker ---------- */
+    function openPicker(btn, key) {
+      const ids = getSaved();
+      picker.innerHTML = `<h3>Add to ${fmt(fromKey(key), { weekday: 'short', month: 'short', day: 'numeric' })}</h3>` +
+        (ids.length
+          ? `<ul>${ids.map(id => { const r = recipe(id); return `<li><button data-pick="${r.id}">${escapeHtml(r.name)}<span>${fmtPrice(r.price)}</span></button></li>`; }).join('')}</ul>`
+          : `<p>No saved recipes yet. <a href="search.html">Browse recipes</a> and save some first.</p>`);
+      picker.dataset.date = key;
+      picker.hidden = false;
+      const r = btn.getBoundingClientRect();
+      const left = Math.min(Math.max(8, r.right - picker.offsetWidth), window.innerWidth - picker.offsetWidth - 8);
+      picker.style.left = left + window.scrollX + 'px';
+      picker.style.top = r.bottom + window.scrollY + 6 + 'px';
+      picker.querySelector('button')?.focus();
+    }
+    function closePicker() { picker.hidden = true; }
+    picker.addEventListener('click', e => {
+      const b = e.target.closest('[data-pick]');
+      if (b) addMeal(picker.dataset.date, b.dataset.pick);
+    });
+    document.addEventListener('mousedown', e => {
+      if (!picker.hidden && !picker.contains(e.target) && !e.target.closest('[data-add]')) closePicker();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
+
+    /* ---------- Drag & drop ----------
+       saved -> day   : copies the recipe into that day, at the grey bar
+       day   -> day   : moves it (same day = reorder), at the grey bar
+       any   -> month cell : adds to the end of that day
+       planned -> Saved Recipes : removes it from the plan */
+    let drag = null;
+    let overEl = null;
+    const indicator = document.createElement('div');
+    indicator.className = 'drop-indicator';
+
+    function setOver(el) {
+      if (overEl === el) return;
+      overEl?.classList.remove('over');
+      el?.classList.add('over');
+      overEl = el;
+    }
+
+    function placeIndicator(drop, y) {
+      const cards = [...drop.querySelectorAll('.mini')].filter(c => c !== drag.el);
+      const before = cards.find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+      if (indicator.parentNode === drop && indicator.nextElementSibling === before) return;
+      drop.insertBefore(indicator, before);
+    }
+
+    function targetOf(e) {
+      const day = e.target.closest('.day');
+      if (day) return { type: 'day', el: day };
+      const cell = e.target.closest('.mcell');
+      if (cell) return { type: 'cell', el: cell };
+      const side = e.target.closest('#sidebar');
+      if (side && drag.kind === 'plan') return { type: 'side', el: side };
+      return null;
+    }
+
+    document.addEventListener('dragstart', e => {
+      const el = e.target.closest?.('[data-kind]');
+      if (!el) return;
+      closePicker();
+      drag = { el, kind: el.dataset.kind, rid: el.dataset.rid, uid: el.dataset.uid, from: el.dataset.date };
+      e.dataTransfer.effectAllowed = drag.kind === 'saved' ? 'copy' : 'move';
+      e.dataTransfer.setData('text/plain', drag.rid);
+      requestAnimationFrame(() => el.classList.add('dragging'));   // after the drag image is taken
+    });
+
+    document.addEventListener('dragover', e => {
+      if (!drag) return;
+      const t = targetOf(e);
+      if (!t) { indicator.remove(); setOver(null); return; }
+      e.preventDefault();
+      e.dataTransfer.dropEffect = drag.kind === 'saved' ? 'copy' : 'move';
+      if (t.type === 'day') placeIndicator(t.el.querySelector('.drop'), e.clientY);
+      else indicator.remove();
+      setOver(t.el);
+    });
+
+    document.addEventListener('dragleave', e => {
+      if (drag && !e.relatedTarget) { indicator.remove(); setOver(null); }
+    });
+
+    document.addEventListener('drop', e => {
+      if (!drag) return;
+      e.preventDefault();
+      const t = targetOf(e);
+      if (!t) return;
+      const plan = getPlan();
+
+      if (t.type === 'day') {
+        const list = indicator.parentNode;
+        if (!list) return;
+        // Position = cards above the grey bar, not counting the one being dragged
+        let index = 0;
+        for (const c of list.children) {
+          if (c === indicator) break;
+          if (c.classList.contains('mini') && c !== drag.el) index++;
+        }
+        const entry = drag.kind === 'plan' ? take(plan, drag.from, drag.uid) : { uid: newUid(), rid: drag.rid };
+        if (!entry) return;
+        (plan[list.dataset.date] ||= []).splice(index, 0, entry);
+      } else if (t.type === 'cell') {
+        const key = t.el.dataset.date;
+        if (drag.kind === 'plan' && drag.from === key) return;
+        const entry = drag.kind === 'plan' ? take(plan, drag.from, drag.uid) : { uid: newUid(), rid: drag.rid };
+        if (!entry) return;
+        (plan[key] ||= []).push(entry);
+      } else if (t.type === 'side') {
+        take(plan, drag.from, drag.uid);
+      }
+
+      setPlan(plan);
+      render();
+    });
+
+    document.addEventListener('dragend', () => {
+      drag?.el.classList.remove('dragging');
+      indicator.remove();
+      setOver(null);
+      drag = null;
+    });
+
+    render();
+    renderSaved();
+  </script>
+
+</body>
+</html>

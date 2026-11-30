@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Results</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .page {
+      max-width: 1080px;
+      margin: 32px auto;
+      padding: 32px 40px 48px;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 12px rgba(75, 82, 66, 0.06);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin-bottom: 24px;
+    }
+    .header h1 { font-size: 1.6rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+    .count { color: var(--primary); font-weight: 600; }
+    .count small { display: block; text-align: right; font-weight: 500; color: var(--accent); }
+
+    @media (max-width: 720px) {
+      .page { margin: 16px; padding: 20px 16px 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="nav"></nav>
+
+  <main class="page">
+    <div class="header">
+      <h1 id="title">All recipes</h1>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    const q = (new URLSearchParams(location.search).get('q') || '').trim();
+    const key = q.toLowerCase();
+
+    // Placeholder results: the number of results and their prices depend on the
+    // search term, so the same search always shows the same results.
+    const total = q ? 3 + (hash(key) % 10) : 12;
+    const results = Array.from({ length: total }, (_, i) => recipe(idFor(`search:${key}:${i}`)));
+
+    const grid = document.getElementById('grid');
+    const count = document.getElementById('count');
+    document.getElementById('title').textContent = q ? `Results for "${q}"` : 'All recipes';
+    document.title = q ? `Results for "${q}"` : 'All recipes';
+
+    function render() {
+      const [min, max] = getRange();
+      const shown = results.filter(r => r.price >= min && r.price <= max);
+      const hidden = results.length - shown.length;
+
+      count.innerHTML = `${shown.length} result${shown.length === 1 ? '' : 's'}` +
+        (hidden ? `<small>${hidden} outside $${min}–$${max}</small>` : '');
+
+      grid.innerHTML = shown.length
+        ? shown.map(cardHtml).join('')
+        : `<div class="empty" style="grid-column: 1 / -1">No recipes${q ? ` for "${escapeHtml(q)}"` : ''} between $${min} and $${max}. Try widening the price range.</div>`;
+    }
+
+    wireCards(grid);
+    document.addEventListener('pricechange', render);
+    render();
+  </script>
+
+</body>
+</html>
