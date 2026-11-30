@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .page {
+      max-width: 1080px;
+      margin: 32px auto;
+      padding: 0 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .welcome p { font-size: 1.3rem; font-weight: 600; color: var(--primary); }
+
+    .panel {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 12px rgba(75, 82, 66, 0.06);
+      padding: 28px 32px 32px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .section-head h2 { font-size: 1.25rem; font-weight: 600; }
+    .section-head h2 span { color: var(--primary); font-weight: 500; font-size: 1rem; margin-left: 8px; }
+
+    .rec-grid { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+    .today-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 180px));
+      gap: 16px;
+    }
+    .today-row .mini { position: relative; }
+    .today-row .order {
+      position: absolute;
+      top: 8px; left: 8px;
+      width: 24px; height: 24px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      background: var(--white);
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .today-total { margin-top: 16px; color: var(--primary); font-weight: 600; }
+    .today-total b { color: var(--accent); }
+
+    @media (max-width: 900px) { .rec-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) {
+      .page { padding: 0 16px; margin: 20px auto; }
+      .panel { padding: 20px 16px 24px; }
+    }
+    @media (max-width: 480px) { .rec-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <nav id="nav"></nav>
+
+  <main class="page">
+    <header class="welcome">
+      <p id="today-label"></p>
+    </header>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>Today's Meal Plan<span id="today-short"></span></h2>
+        <a class="outline-btn" href="meal-plan.html">View full meal plan →</a>
+      </div>
+      <div id="today-meals"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>Recommended Recipes</h2>
+        <a class="outline-btn" href="search.html">View more →</a>
+      </div>
+      <div class="grid rec-grid" id="recommended"></div>
+    </section>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    const now = today();
+    document.getElementById('today-label').textContent =
+      now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    document.getElementById('today-short').textContent =
+      now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+
+    // Recommended: 4 placeholder recipes that change each day
+    const rec = document.getElementById('recommended');
+    rec.innerHTML = [0, 1, 2, 3].map(i => cardHtml(recipe(idFor(`rec:${dateKey(now)}:${i}`)))).join('');
+    wireCards(rec);
+
+    // Today's meals, in the order set on the calendar
+    const meals = getPlan()[dateKey(now)] || [];
+    const box = document.getElementById('today-meals');
+    if (!meals.length) {
+      box.innerHTML = `<div class="empty">Nothing planned for today yet. <a href="meal-plan.html">Add meals to your plan</a></div>`;
+    } else {
+      const rs = meals.map(m => recipe(m.rid));
+      box.innerHTML = `<div class="today-row">${rs.map((r, i) => `
+          <a class="mini" href="${recipeUrl(r.id)}">
+            <span class="order">${i + 1}</span>
+            <div class="mini-img">${X_IMG}</div>
+            <p>${escapeHtml(r.name)}<small>${fmtPrice(r.price)}</small></p>
+          </a>`).join('')}
+        </div>
+        <p class="today-total">${rs.length} recipe${rs.length === 1 ? '' : 's'} ·estimated <b>${fmtPrice(rs.reduce((s, r) => s + r.price, 0))}</b></p>`;
+    }
+  </script>
+
+</body>
+</html>
