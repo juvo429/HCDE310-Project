@@ -1,5 +1,5 @@
 {
-  "updated_month": "2026-11",
+  "updated_month": "2026-12",
   "prices": {
     "APU0000712311": {
       "series_id": "APU0000712311",
@@ -7,7 +7,7 @@
       "price": 2.084,
       "unit": "per lb",
       "period": "October 2026",
-      "fetched_month": "2026-11"
+      "fetched_month": "2026-12"
     },
     "APU0000706111": {
       "series_id": "APU0000706111",
@@ -15,7 +15,7 @@
       "price": 2.026,
       "unit": "per lb",
       "period": "October 2026",
-      "fetched_month": "2026-11"
+      "fetched_month": "2026-12"
     },
     "APU0000701312": {
       "series_id": "APU0000701312",
@@ -23,7 +23,7 @@
       "price": 1.101,
       "unit": "per lb",
       "period": "October 2026",
-      "fetched_month": "2026-11"
+      "fetched_month": "2026-12"
     },
     "APU0000712112": {
       "series_id": "APU0000712112",
@@ -31,7 +31,7 @@
       "price": 0.99,
       "unit": "per lb",
       "period": "October 2026",
-      "fetched_month": "2026-11"
+      "fetched_month": "2026-12"
     },
     "APU0000715211": {
       "series_id": "APU0000715211",
@@ -39,7 +39,7 @@
       "price": 1.001,
       "unit": "per lb",
       "period": "October 2026",
-      "fetched_month": "2026-11"
+      "fetched_month": "2026-12"
     },
     "APU0000FF1101": {
       "series_id": "APU0000FF1101",
@@ -47,7 +47,7 @@
       "price": 4.099,
       "unit": "per lb",
       "period": "October 2026",
-      "fetched_month": "2026-11"
+      "fetched_month": "2026-12"
     },
     "APU0000708111": {
       "series_id": "APU0000708111",
@@ -55,7 +55,7 @@
       "price": 2.32,
       "unit": "per dozen",
       "period": "October 2026",
-      "fetched_month": "2026-11"
+      "fetched_month": "2026-12"
     },
     "APU0000702111": {
       "series_id": "APU0000702111",
@@ -71,7 +71,7 @@
       "price": 4.101,
       "unit": "per gallon",
       "period": "October 2026",
-      "fetched_month": "2026-11"
+      "fetched_month": "2026-12"
     },
     "APU0000701111": {
       "series_id": "APU0000701111",
@@ -79,7 +79,7 @@
       "price": 0.536,
       "unit": "per lb",
       "period": "October 2026",
-      "fetched_month": "2026-11"
+      "fetched_month": "2026-12"
     },
     "APU0000704111": {
       "series_id": "APU0000704111",
@@ -87,7 +87,7 @@
       "price": 6.686,
       "unit": "per lb",
       "period": "October 2026",
-      "fetched_month": "2026-11"
+      "fetched_month": "2026-12"
     }
   }
 }

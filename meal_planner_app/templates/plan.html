@@ -1,77 +1,263 @@
-
 {% extends 'base.html' %}
+{% from '_macros.html' import mini_body, price_text %}
+
+{% block title %}My meal plan · Meal Budget{% endblock %}
 
 {% block content %}
-
-<section class="section plan-page">
-
-    <div class="section-head">
-        <h1>My Meal Plan</h1>
-        <a class="outline" href="/">Browse meals</a>
-    </div>
-
-    <div class="week-grid">
-
-        {% for day, meals in plan.items() %}
-
-        <div class="day">
-            <h3>{{ day }}</h3>
-
-            {% for meal in meals %}
-
-            <a
-                class="planned"
-                href="{{ url_for('details', meal_id=meal.idMeal) }}"
-            >
-                <img src="{{ meal.strMealThumb }}">
-                <span>{{ meal.strMeal }}</span>
-            </a>
-
-            <form method="post" action="/plan/remove">
-                <input
-                    type="hidden"
-                    name="day"
-                    value="{{ day }}"
-                >
-
-                <input
-                    type="hidden"
-                    name="meal_id"
-                    value="{{ meal.idMeal }}"
-                >
-
-                <button class="remove">Remove</button>
-            </form>
-
-            {% endfor %}
+<div class="layout">
+    <!-- Calendar -->
+    <section class="panel">
+        <div class="plan-head">
+            <h1>My meal plan</h1>
+            <div class="controls">
+                <a class="outline-btn" href="{{ url_for('plan', view='week') }}">Today</a>
+                <div class="stepper">
+                    <a class="step-btn" href="{{ url_for('plan', view=view, date=prev_date.isoformat()) }}" aria-label="Previous">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg>
+                    </a>
+                    <span class="range-label">{{ label }}</span>
+                    <a class="step-btn" href="{{ url_for('plan', view=view, date=next_date.isoformat()) }}" aria-label="Next">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"/></svg>
+                    </a>
+                </div>
+                <div class="seg" role="group" aria-label="Calendar view">
+                    <a href="{{ url_for('plan', view='week', date=anchor.isoformat()) }}" aria-current="{{ 'true' if view == 'week' else 'false' }}">Week</a>
+                    <a href="{{ url_for('plan', view='month', date=anchor.isoformat()) }}" aria-current="{{ 'true' if view == 'month' else 'false' }}">Month</a>
+                </div>
+            </div>
         </div>
 
-        {% endfor %}
+        <div id="cal">
+        {% if view == 'week' %}
+            <div class="week">
+                {% for day in days %}
+                <div class="day{{ ' is-today' if day.date == today }}{{ ' past' if day.date < today }}" data-date="{{ day.key }}">
+                    <h2>
+                        <span>{{ day.date.strftime('%A') }}</span>
+                        <b>{% if loop.first or day.date.day == 1 %}{{ day.date.strftime('%b') }} {% endif %}{{ day.date.day }}</b>
+                    </h2>
+                    <div class="day-total">{% if day.total is not none %}${{ '%.2f'|format(day.total) }}{% else %}&nbsp;{% endif %}</div>
+                    <div class="drop" data-date="{{ day.key }}">
+                        {% for meal in day.meals %}
+                        <div class="mini" draggable="true" data-kind="plan" data-meal="{{ meal.idMeal }}" data-date="{{ day.key }}"
+                             data-href="{{ url_for('details', meal_id=meal.idMeal) }}">
+                            <form class="remove-form" method="post" action="{{ url_for('remove_from_plan') }}">
+                                <input type="hidden" name="date" value="{{ day.key }}">
+                                <input type="hidden" name="meal_id" value="{{ meal.idMeal }}">
+                                <button class="remove" aria-label="Remove {{ meal.strMeal }} from plan" title="Remove">×</button>
+                            </form>
+                            {{ mini_body(meal, costs) }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="month">
+                {% for day in days[:7] %}<div class="mhead">{{ day.date.strftime('%a') }}</div>{% endfor %}
+                {% for day in days %}
+                {% set long = day.date.strftime('%A, %B ') ~ day.date.day %}
+                <div class="mcell{{ ' out' if not day.in_month }}{{ ' is-today' if day.date == today }}" data-date="{{ day.key }}">
+                    <div class="mcell-top">
+                        <a class="mdate" href="{{ url_for('plan', view='week', date=day.key) }}" aria-label="Open week of {{ long }}" title="Open this week">{{ day.date.day }}</a>
+                        <button type="button" class="madd" data-add="{{ day.key }}" data-label="{{ day.date.strftime('%a, %b ') ~ day.date.day }}"
+                                aria-label="Add a meal on {{ long }}" title="Add a meal">+</button>
+                    </div>
+                    {% for meal in day.meals[:3] %}
+                    <a class="chip" draggable="true" data-kind="plan" data-meal="{{ meal.idMeal }}" data-date="{{ day.key }}"
+                       href="{{ url_for('details', meal_id=meal.idMeal) }}" title="{{ meal.strMeal }} · {{ price_text(costs.get(meal.idMeal)) }}">{{ meal.strMeal }}</a>
+                    {% endfor %}
+                    {% if day.meals|length > 3 %}
+                    <a class="more" href="{{ url_for('plan', view='week', date=day.key) }}">+{{ day.meals|length - 3 }} more</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        </div>
+    </section>
 
-    </div>
-
-    <aside class="saved-side">
+    <!-- Saved Recipes -->
+    <aside class="panel sidebar" id="sidebar">
         <h2>Saved recipes</h2>
-        <p>Open a recipe to add it to a day.</p>
-
-        <div class="saved-mini">
-
+        <div class="tools">
+            <label class="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+                <input type="search" id="saved-filter" placeholder="Search" aria-label="Search saved recipes">
+            </label>
+            <button type="button" class="filter" aria-label="filter">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5"/></svg>
+            </button>
+        </div>
+        <div class="saved-list" id="saved">
             {% for meal in saved %}
-
-            <a href="{{ url_for('details', meal_id=meal.idMeal) }}">
-                <img src="{{ meal.strMealThumb }}">
-                <span>{{ meal.strMeal }}</span>
-            </a>
-
+            <div class="mini" draggable="true" data-kind="saved" data-meal="{{ meal.idMeal }}" data-name="{{ meal.strMeal|lower }}"
+                 data-href="{{ url_for('details', meal_id=meal.idMeal) }}">
+                {{ mini_body(meal, costs) }}
+            </div>
             {% else %}
-
-            <p>No saved meals yet.</p>
-
+            <p class="empty">No saved meals yet.</p>
             {% endfor %}
-
+            <p class="empty" id="no-match" hidden>No saved recipes match.</p>
         </div>
     </aside>
+</div>
 
-</section>
+<!-- Month view "+" picker -->
+<div class="picker" id="picker" hidden>
+    <h3 id="picker-title"></h3>
+    {% if saved %}
+    <form method="post" action="{{ url_for('plan') }}">
+        <input type="hidden" name="date" id="picker-date">
+        <input type="hidden" name="view" value="month">
+        <ul>
+            {% for meal in saved %}
+            <li><button name="meal_id" value="{{ meal.idMeal }}">{{ meal.strMeal }}<span>{{ price_text(costs.get(meal.idMeal)) }}</span></button></li>
+            {% endfor %}
+        </ul>
+    </form>
+    {% else %}
+    <p>No saved recipes yet. <a href="{{ url_for('search') }}">Browse recipes</a> and save some first.</p>
+    {% endif %}
+</div>
+{% endblock %}
 
+{% block scripts %}
+<script>
+    const picker = document.getElementById('picker');
+    const MOVE_URL = "{{ url_for('move_in_plan') }}";
+
+    /* ---------- Clicks ---------- */
+    document.addEventListener('click', e => {
+        if (e.target.closest('form')) return;   // remove buttons, picker choices
+        const add = e.target.closest('[data-add]');
+        if (add) return openPicker(add);
+        const card = e.target.closest('.mini[data-href]');
+        if (card) location.href = card.dataset.href;
+    });
+
+    /* ---------- Saved Recipes search ---------- */
+    const filterEl = document.getElementById('saved-filter');
+    filterEl.addEventListener('input', () => {
+        const f = filterEl.value.trim().toLowerCase();
+        const cards = document.querySelectorAll('#saved .mini');
+        let shown = 0;
+        cards.forEach(c => { const hit = c.dataset.name.includes(f); c.hidden = !hit; shown += hit; });
+        document.getElementById('no-match').hidden = !cards.length || shown > 0;
+    });
+
+    /* ---------- Month view "+" picker ---------- */
+    function openPicker(btn) {
+        document.getElementById('picker-title').textContent = 'Add to ' + btn.dataset.label;
+        const dateInput = document.getElementById('picker-date');
+        if (dateInput) dateInput.value = btn.dataset.add;
+        picker.hidden = false;
+        const r = btn.getBoundingClientRect();
+        const left = Math.min(Math.max(8, r.right - picker.offsetWidth), window.innerWidth - picker.offsetWidth - 8);
+        picker.style.left = left + window.scrollX + 'px';
+        picker.style.top = r.bottom + window.scrollY + 6 + 'px';
+        picker.querySelector('button, a')?.focus();
+    }
+    const closePicker = () => { picker.hidden = true; };
+    document.addEventListener('mousedown', e => {
+        if (!picker.hidden && !picker.contains(e.target) && !e.target.closest('[data-add]')) closePicker();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
+
+    /* ---------- Drag & drop ----------
+       saved -> day         : adds the recipe to that day, at the grey bar
+       day   -> day         : moves it (same day = reorder), at the grey bar
+       any   -> month cell  : adds / moves it to the end of that day
+       planned -> Saved Recipes : removes it from the plan */
+    let drag = null, overEl = null;
+    const indicator = document.createElement('div');
+    indicator.className = 'drop-indicator';
+
+    function setOver(el) {
+        if (overEl === el) return;
+        overEl?.classList.remove('over');
+        el?.classList.add('over');
+        overEl = el;
+    }
+
+    function placeIndicator(drop, y) {
+        const cards = [...drop.querySelectorAll('.mini')].filter(c => c !== drag.el);
+        const before = cards.find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+        if (indicator.parentNode === drop && indicator.nextElementSibling === before) return;
+        drop.insertBefore(indicator, before);
+    }
+
+    function targetOf(e) {
+        const day = e.target.closest('.day');
+        if (day) return { type: 'day', el: day };
+        const cell = e.target.closest('.mcell');
+        if (cell) return { type: 'cell', el: cell };
+        const side = e.target.closest('#sidebar');
+        if (side && drag.kind === 'plan') return { type: 'side', el: side };
+        return null;
+    }
+
+    function save(body) {
+        document.body.style.cursor = 'progress';
+        fetch(MOVE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+            .finally(() => location.reload());
+    }
+
+    document.addEventListener('dragstart', e => {
+        const el = e.target.closest?.('[data-kind]');
+        if (!el) return;
+        closePicker();
+        drag = { el, kind: el.dataset.kind, meal: el.dataset.meal, from: el.dataset.date || null };
+        e.dataTransfer.effectAllowed = drag.kind === 'saved' ? 'copy' : 'move';
+        e.dataTransfer.setData('text/plain', drag.meal);
+        requestAnimationFrame(() => el.classList.add('dragging'));   // after the drag image is taken
+    });
+
+    document.addEventListener('dragover', e => {
+        if (!drag) return;
+        const t = targetOf(e);
+        if (!t) { indicator.remove(); setOver(null); return; }
+        e.preventDefault();
+        e.dataTransfer.dropEffect = drag.kind === 'saved' ? 'copy' : 'move';
+        if (t.type === 'day') placeIndicator(t.el.querySelector('.drop'), e.clientY);
+        else indicator.remove();
+        setOver(t.el);
+    });
+
+    document.addEventListener('dragleave', e => {
+        if (drag && !e.relatedTarget) { indicator.remove(); setOver(null); }
+    });
+
+    document.addEventListener('drop', e => {
+        if (!drag) return;
+        e.preventDefault();
+        const t = targetOf(e);
+        if (!t) return;
+
+        if (t.type === 'day') {
+            const list = indicator.parentNode;
+            if (!list) return;
+            // Position = cards above the grey bar, not counting the one being dragged
+            let index = 0;
+            for (const c of list.children) {
+                if (c === indicator) break;
+                if (c.classList.contains('mini') && c !== drag.el) index++;
+            }
+            save({ meal_id: drag.meal, from: drag.from, to: list.dataset.date, index });
+        } else if (t.type === 'cell') {
+            if (drag.from === t.el.dataset.date) return;
+            save({ meal_id: drag.meal, from: drag.from, to: t.el.dataset.date });
+        } else if (t.type === 'side') {
+            save({ meal_id: drag.meal, from: drag.from, to: null });
+        }
+    });
+
+    document.addEventListener('dragend', () => {
+        drag?.el.classList.remove('dragging');
+        indicator.remove();
+        setOver(null);
+        drag = null;
+    });
+</script>
 {% endblock %}

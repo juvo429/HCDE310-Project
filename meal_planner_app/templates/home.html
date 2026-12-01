@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import recipe_card, mini_body, price_slider %}
+
+{% block content %}
+<div class="home">
+    <section class="search-hero">
+        <h1>Good meals.<br><span>Gentle on your budget.</span></h1>
+        <form class="hero-form" action="{{ url_for('search') }}" method="get" role="search">
+            <div class="hero-price">
+                <span class="label">Budget</span>
+                {{ price_slider('', editable=True) }}
+            </div>
+            <div class="hero-row">
+                <label class="search-bar hero-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+                    <input type="search" name="q" placeholder="Browse meals" aria-label="Browse meals" autocomplete="off">
+                </label>
+                <button class="outline-btn solid hero-btn">Find meals</button>
+            </div>
+        </form>
+    </section>
+
+    <header class="welcome">
+        <p>{{ today.strftime('%A, %B') }} {{ today.day }}, {{ today.year }}</p>
+    </header>
+
+    <section class="panel">
+        <div class="section-head">
+            <h2>Today's meal plan</h2>
+            <a class="outline-btn" href="{{ url_for('plan') }}">View full meal plan →</a>
+        </div>
+
+        {% if today_meals %}
+        <div class="today-row">
+            {% for meal in today_meals %}
+            <a class="mini" href="{{ url_for('details', meal_id=meal.idMeal) }}">
+                <span class="order">{{ loop.index }}</span>
+                {{ mini_body(meal, costs) }}
+            </a>
+            {% endfor %}
+        </div>
+        <p class="today-total">
+            {{ today_meals|length }} recipe{{ '' if today_meals|length == 1 else 's' }} · estimated <b>${{ '%.2f'|format(today_total) }}</b>
+        </p>
+        {% else %}
+        <div class="empty">Nothing planned for today yet. <a href="{{ url_for('plan') }}">Add meals to your plan</a></div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <div class="section-head">
+            <h2>Recommended recipes</h2>
+            <a class="outline-btn" href="{{ url_for('search') }}">View more →</a>
+        </div>
+        <div class="grid rec-grid">
+            {% for meal in recommended %}
+                {{ recipe_card(meal, costs, favorites) }}
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,34 +1,41 @@
 {% extends 'base.html' %}
+{% from '_macros.html' import bookmark_icon %}
+
+{% block title %}{{ meal.strMeal }} · Meal Budget{% endblock %}
 
 {% block content %}
-<article class="detail">
-    <a class="back" href="javascript:history.back()">← Back to results</a>
-
-    <div class="detail-title">
+{% set is_saved = meal.idMeal in favorites %}
+<article class="page recipe">
+    <div class="recipe-head">
+        <a class="back" href="{{ url_for('search') }}" aria-label="Back to results" title="Back to results"
+           onclick="if (history.length > 1) { history.back(); return false; }">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="12" x2="4" y2="12"/><polyline points="10 6 4 12 10 18"/></svg>
+        </a>
         <h1>{{ meal.strMeal }}</h1>
         <form action="{{ url_for('toggle_favorite', meal_id=meal.idMeal) }}" method="post">
-            <button class="save-btn">
-                {{ 'Saved ✓' if meal.idMeal in favorites else 'Save ♧' }}
+            <button class="save save-pill{{ ' saved' if is_saved }}" aria-pressed="{{ 'true' if is_saved else 'false' }}">
+                <span class="save-text">{{ 'Saved' if is_saved else 'Save' }}</span>
+                {{ bookmark_icon() }}
             </button>
         </form>
     </div>
 
-    <img class="detail-photo" src="{{ meal.strMealThumb }}" alt="{{ meal.strMeal }}">
+    <div class="hero">
+        <img src="{{ meal.strMealThumb }}" alt="{{ meal.strMeal }}">
+    </div>
 
-    <div class="meta-cost">
+    <div class="meta">
         <div>
-            <b>Category:</b> {{ meal.strCategory }}<br>
-            <b>Area:</b> {{ meal.strArea }}
+            <p><span class="label">Category:</span> {{ meal.strCategory }}</p>
+            <p><span class="label">Area:</span> {{ meal.strArea }}</p>
         </div>
-        <div class="total">
-            Estimated tracked-ingredient cost
-            <strong>
-                {% if priced_count %}
-                    ${{ '%.2f'|format(total) }}
-                {% else %}
-                    Unavailable
-                {% endif %}
-            </strong>
+        <div class="cost">
+            <div class="cost-row">
+                <span class="label">Estimated tracked-ingredient cost</span>
+                <div class="price">
+                    {% if priced_count %}${{ '%.2f'|format(total) }}{% else %}Unavailable{% endif %}
+                </div>
+            </div>
             <small>{{ priced_count }} of {{ ingredient_count }} ingredients priced</small>
         </div>
     </div>
@@ -38,50 +45,126 @@
         and may represent a single retailer. Only ingredients with compatible units are included.
     </p>
 
-    <h2>Ingredients</h2>
-    <div class="ingredient-list">
-        {% for item in ingredients %}
-        <div class="ingredient">
-            <span>
-                {{ loop.index }}. {{ item.name }}
-                {% if item.measure %}<small> — {{ item.measure }}</small>{% endif %}
-            </span>
-            <span>
-                {% if item.cost is not none %}
-                    ${{ '%.2f'|format(item.cost) }}
-                    <small>
-                        {% if item.price_source == 'BLS' %}
-                            BLS average · {{ item.price_period }}
-                        {% else %}
-                            Supplemental · {{ item.price_source_detail }}
-                            {% if item.price_location %} · {{ item.price_location }}{% endif %}
-                            {% if item.price_url %}
-                                · <a href="{{ item.price_url }}" target="_blank" rel="noopener">Source</a>
+    <section>
+        <h2>Ingredients</h2>
+        <ol class="ingredients">
+            <li class="col-head" aria-hidden="true"><span class="label">Estimated cost</span></li>
+            {% for item in ingredients %}
+            <li>
+                <span class="num">{{ loop.index }}.</span>
+                <span>{{ item.name }}</span>
+                <span class="measure">{{ item.measure }}</span>
+                <span class="ing-cost">
+                    {% if item.cost is not none %}
+                        <span class="tag">${{ '%.2f'|format(item.cost) }}</span>
+                        <small>
+                            {% if item.price_source == 'BLS' %}
+                                BLS average · {{ item.price_period }}
+                            {% else %}
+                                Supplemental · {{ item.price_source_detail }}
+                                {% if item.price_location %} · {{ item.price_location }}{% endif %}
+                                {% if item.price_url %}
+                                    · <a href="{{ item.price_url }}" target="_blank" rel="noopener">Source</a>
+                                {% endif %}
                             {% endif %}
-                        {% endif %}
-                    </small>
-                {% else %}
-                    Price unavailable
-                {% endif %}
-            </span>
-        </div>
-        {% endfor %}
-    </div>
+                        </small>
+                    {% else %}
+                        <span class="tag none" title="Price unavailable" aria-label="Price unavailable">—</span>
+                    {% endif %}
+                </span>
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
 
-    <h2>Recipe</h2>
-    <div class="instructions">{{ meal.strInstructions }}</div>
+    <section>
+        <h2>Recipe</h2>
+        <ol class="steps">
+            {% for step in steps %}
+            <li><span class="step-label">Step {{ loop.index }}:</span><span>{{ step }}</span></li>
+            {% endfor %}
+        </ol>
+    </section>
 
-    <div class="add-plan">
-        <h3>Add to your meal plan</h3>
-        <form action="{{ url_for('plan') }}" method="post">
-            <input type="hidden" name="meal_id" value="{{ meal.idMeal }}">
-            <select name="day">
-                {% for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
-                    <option>{{ day }}</option>
-                {% endfor %}
-            </select>
-            <button class="primary">Add meal</button>
-        </form>
-    </div>
+    <section>
+        <h2>Add to your meal plan</h2>
+        <div class="date-picker" id="date-picker" data-today="{{ today.isoformat() }}"
+             data-planned="{{ planned_dates|join(',') }}" data-meal="{{ meal.idMeal }}"
+             data-url="{{ url_for('move_in_plan') }}"></div>
+    </section>
 </article>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Month calendar for adding this recipe to the meal plan (Monday-start weeks).
+    // Clicking a day adds the recipe to it; clicking a filled (planned) day removes it.
+    // Each click saves right away in the background, so the page never changes.
+    (function () {
+        const box = document.getElementById('date-picker');
+        const mealId = box.dataset.meal;
+        const url = box.dataset.url;
+        const pad = n => String(n).padStart(2, '0');
+        const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const [ty, tm] = box.dataset.today.split('-').map(Number);
+        const todayKey = box.dataset.today;
+        const planned = new Set(box.dataset.planned ? box.dataset.planned.split(',') : []);
+        const pending = new Set();   // days being saved right now
+        let shown = new Date(ty, tm - 1, 1);
+
+        function render() {
+            const first = new Date(shown.getFullYear(), shown.getMonth(), 1);
+            const start = new Date(first.getFullYear(), first.getMonth(), 1 - ((first.getDay() + 6) % 7));
+            const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+            const cells = Math.ceil((((first.getDay() + 6) % 7) + days) / 7) * 7;
+            let html = `<div class="dp-head">
+                <button type="button" class="step-btn" data-step="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg></button>
+                <span>${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span>
+                <button type="button" class="step-btn" data-step="1" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"/></svg></button>
+            </div><div class="dp-grid">`;
+            for (let i = 0; i < 7; i++) {
+                html += `<span class="dow">${new Date(start.getFullYear(), start.getMonth(), start.getDate() + i).toLocaleDateString(undefined, { weekday: 'short' })}</span>`;
+            }
+            for (let i = 0; i < cells; i++) {
+                const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+                const k = key(d);
+                const cls = ['dp-day', d.getMonth() !== first.getMonth() ? 'out' : '', k === todayKey ? 'today' : '', pending.has(k) ? 'pending' : ''].join(' ');
+                const label = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+                html += `<button type="button" class="${cls}" data-date="${k}" aria-pressed="${planned.has(k)}" aria-label="${label}">${d.getDate()}</button>`;
+            }
+            box.innerHTML = html + '</div>';
+        }
+
+        async function toggle(k) {
+            const adding = !planned.has(k);
+            // Show the change right away; undo it if the save fails
+            adding ? planned.add(k) : planned.delete(k);
+            pending.add(k);
+            render();
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(adding ? { meal_id: mealId, from: null, to: k } : { meal_id: mealId, from: k, to: null })
+                });
+                // 409 = already on that day, 404 = already removed: either way the day is now in the wanted state
+                if (!res.ok && res.status !== 409 && res.status !== 404) throw new Error(res.status);
+            } catch {
+                adding ? planned.delete(k) : planned.add(k);
+            } finally {
+                pending.delete(k);
+                render();
+                box.querySelector(`[data-date="${k}"]`)?.focus();   // keep keyboard focus on the day
+            }
+        }
+
+        box.addEventListener('click', e => {
+            const step = e.target.closest('[data-step]');
+            if (step) { shown = new Date(shown.getFullYear(), shown.getMonth() + Number(step.dataset.step), 1); return render(); }
+            const day = e.target.closest('[data-date]');
+            if (day && !pending.has(day.dataset.date)) toggle(day.dataset.date);
+        });
+        render();
+    })();
+</script>
 {% endblock %}

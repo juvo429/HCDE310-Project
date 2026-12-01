@@ -1,8 +1,12 @@
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+import calendar
 import json
+import math
 import os
+import random
 import re
-from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta
 from fractions import Fraction
 
 import requests
@@ -505,36 +509,152 @@ def favorite_ids():
     return data.get("meal_ids", [])
 
 
+# Recipes and their costs rarely change, so keep them in memory while the app runs.
+# This keeps the calendar (which can show a whole month of meals) from re-fetching every meal.
+_meal_cache = {}
+_cost_cache = {}
+_recommended_cache = {}
+
+
 def get_meal(meal_id):
+    meal_id = str(meal_id)
+    if meal_id in _meal_cache:
+        return _meal_cache[meal_id]
     response = requests.get(f"{MEALDB_API}/lookup.php", params={"i": meal_id}, timeout=12)
     response.raise_for_status()
     meals = response.json().get("meals") or []
-    return meals[0] if meals else None
+    meal = meals[0] if meals else None
+    if meal:
+        _meal_cache[meal_id] = meal
+    return meal
+
+
+def get_meals(meal_ids):
+    """Look up several meals at once. Returns {meal_id: meal}, skipping any that fail to load."""
+    ids = list(dict.fromkeys(str(meal_id) for meal_id in meal_ids))
+
+    def safe_lookup(meal_id):
+        try:
+            return meal_id, get_meal(meal_id)
+        except requests.RequestException:
+            return meal_id, None
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return {meal_id: meal for meal_id, meal in pool.map(safe_lookup, ids) if meal}
+
+
+def cost_for(meal):
+    """meal_cost() with the result remembered per meal ID."""
+    meal_id = meal["idMeal"]
+    if meal_id not in _cost_cache:
+        _cost_cache[meal_id] = meal_cost(meal)
+    return _cost_cache[meal_id]
+
+
+def parse_price(value):
+    """'' means no limit. Raises ValueError for text that isn't a number."""
+    value = (value or "").strip()
+    return float(value) if value else None
+
+
+def filter_by_cost(meals, costs, max_cost):
+    """Keep meals that cost max_cost or less. With no limit, every meal is kept;
+    with a limit, meals that could not be priced are left out."""
+    if max_cost is None:
+        return meals
+    return [
+        meal for meal in meals
+        if costs.get(meal["idMeal"]) is not None
+        and costs[meal["idMeal"]] <= max_cost
+    ]
+
+
+RECOMMEND_LETTERS = "abcdefghijklmnoprstvwy"
+
+
+def recommended_meals():
+    """Recipes for 'Recommended Recipes': one TheMealDB first-letter search that rotates daily."""
+    today_key = date.today().isoformat()
+    if today_key in _recommended_cache:
+        return _recommended_cache[today_key]
+    rng = random.Random(today_key)
+    letters = list(RECOMMEND_LETTERS)
+    rng.shuffle(letters)
+    for letter in letters[:3]:
+        response = requests.get(f"{MEALDB_API}/search.php", params={"f": letter}, timeout=12)
+        response.raise_for_status()
+        meals = response.json().get("meals") or []
+        if meals:
+            rng.shuffle(meals)
+            for meal in meals:
+                _meal_cache.setdefault(meal["idMeal"], meal)
+            _recommended_cache.clear()
+            _recommended_cache[today_key] = meals
+            return meals
+    return []
+
+
+def instruction_steps(text):
+    """Split TheMealDB instructions into steps by line, dropping bare 'STEP 1' style labels
+    and leading step numbers (the page numbers the steps itself)."""
+    steps = []
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if not line or re.fullmatch(r"(step\s*)?\d+[.:)]?", line, re.IGNORECASE):
+            continue
+        line = re.sub(r"^(step\s*\d+\s*[.:)\-–]?\s*|\d+[.)]\s+)", "", line, flags=re.IGNORECASE)
+        if line:
+            steps.append(line)
+    return steps
 
 
 @app.route("/")
 def index():
+    # Old search links (/?q=...) now live on /search
+    if request.args.get("q"):
+        return redirect(url_for("search", **request.args.to_dict()))
+
+    today = date.today()
+    today_ids = load_plan().get(today.isoformat(), [])
+    meals_by_id = get_meals(today_ids)
+    today_meals = [meals_by_id[meal_id] for meal_id in today_ids if meal_id in meals_by_id]
+
+    recommended = []
+    try:
+        recommended = recommended_meals()[:4]
+    except (requests.RequestException, ValueError):
+        flash("Could not load recipes right now. Please try again.", "error")
+
+    costs = {meal["idMeal"]: cost_for(meal) for meal in today_meals + recommended}
+    priced = [costs[meal["idMeal"]] for meal in today_meals if costs[meal["idMeal"]] is not None]
+    return render_template(
+        "home.html", today=today, today_meals=today_meals, today_total=round(sum(priced), 2),
+        recommended=recommended, costs=costs, favorites=favorite_ids()
+    )
+
+
+@app.route("/search")
+def search():
     query = request.args.get("q", "").strip()
     max_cost = request.args.get("max_cost", "").strip()
     meals, costs = [], {}
-    if query:
-        try:
+    try:
+        if query:
             response = requests.get(f"{MEALDB_API}/search.php", params={"s": query}, timeout=12)
             response.raise_for_status()
             meals = response.json().get("meals") or []
             for meal in meals:
-                costs[meal["idMeal"]] = meal_cost(meal)
-            if max_cost:
-                limit = float(max_cost)
-                meals = [
-                    meal for meal in meals
-                    if costs.get(meal["idMeal"]) is not None
-                    and costs[meal["idMeal"]] <= limit
-                ]
-        except (requests.RequestException, ValueError):
-            flash("Could not load recipes right now. Please try again.", "error")
+                _meal_cache.setdefault(meal["idMeal"], meal)
+        else:
+            # "View more" from the home page: the full recommended list
+            meals = recommended_meals()[:24]
+        for meal in meals:
+            costs[meal["idMeal"]] = cost_for(meal)
+        meals = filter_by_cost(meals, costs, parse_price(max_cost))
+    except (requests.RequestException, ValueError):
+        flash("Could not load recipes right now. Please try again.", "error")
     return render_template(
-        "index.html", query=query, max_cost=max_cost, meals=meals,
+        "search.html", query=query, max_cost=max_cost, meals=meals,
         costs=costs, favorites=favorite_ids()
     )
 
@@ -551,7 +671,9 @@ def details(meal_id):
         priced_count = sum(1 for item in items if item["cost"] is not None)
         return render_template(
             "detail.html", meal=meal, ingredients=items, total=priced_total,
-            priced_count=priced_count, ingredient_count=len(items), favorites=favorite_ids()
+            priced_count=priced_count, ingredient_count=len(items), favorites=favorite_ids(),
+            steps=instruction_steps(meal.get("strInstructions")), today=date.today(),
+            planned_dates=sorted(key for key, ids in load_plan().items() if meal_id in ids)
         )
     except requests.RequestException:
         flash("Could not retrieve recipe details. Try again.", "error")
@@ -567,7 +689,16 @@ def toggle_favorite(meal_id):
     else:
         ids.append(meal_id)
     save_json(FAVORITES_FILE, data)
+    # Save buttons call this in the background (no page reload) and get the new state back
+    if request.accept_mimetypes.best == "application/json":
+        return jsonify(saved=meal_id in ids)
     return redirect(request.referrer or url_for("index"))
+
+
+@app.route("/profile")
+def profile():
+    """Placeholder profile page (no accounts yet)."""
+    return render_template("profile.html")
 
 
 @app.route("/saved")
@@ -579,7 +710,7 @@ def saved():
             meal = get_meal(meal_id)
             if meal:
                 meals.append(meal)
-                costs[meal_id] = meal_cost(meal)
+                costs[meal_id] = cost_for(meal)
         except requests.RequestException:
             pass
     query = request.args.get("q", "").lower()
@@ -588,51 +719,149 @@ def saved():
     return render_template("saved.html", meals=meals, costs=costs, favorites=ids, query=query)
 
 
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def week_start(day):
+    """Monday of the week containing `day`."""
+    return day - timedelta(days=day.weekday())
+
+
+def parse_date(value, default=None):
+    try:
+        return date.fromisoformat(value or "")
+    except (TypeError, ValueError):
+        return default
+
+
+def load_plan():
+    """Meal plan keyed by real date: {"2026-12-01": ["52772", ...]}; list order = order in the day.
+    A plan saved in the old weekday format ({"Monday": [...]}) is moved onto this week's dates."""
+    data = load_json(PLAN_FILE, {})
+    if not isinstance(data, dict):
+        data = {}
+    if any(key in WEEKDAYS for key in data):
+        monday = week_start(date.today())
+        migrated = {}
+        for key, ids in data.items():
+            if key in WEEKDAYS:
+                if ids:
+                    migrated[(monday + timedelta(days=WEEKDAYS.index(key))).isoformat()] = list(ids)
+            else:
+                migrated[key] = ids
+        data = migrated
+        save_plan(data)
+    return data
+
+
+def save_plan(data):
+    save_json(PLAN_FILE, {key: ids for key, ids in sorted(data.items()) if ids})
+
+
 @app.route("/plan", methods=["GET", "POST"])
 def plan():
-    weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-    plan_data = load_json(PLAN_FILE, {day: [] for day in weekdays})
+    plan_data = load_plan()
     if request.method == "POST":
-        day = request.form.get("day")
+        # Add a meal to one or more dates (recipe page calendar, or the month view "+" picker)
+        days = [day for day in (parse_date(value) for value in request.form.getlist("date")) if day]
         meal_id = request.form.get("meal_id")
-        if day in plan_data and meal_id:
-            if meal_id not in plan_data[day]:
-                plan_data[day].append(meal_id)
-            save_json(PLAN_FILE, plan_data)
-        return redirect(url_for("plan"))
+        added = []
+        if days and meal_id:
+            for day in days:
+                ids = plan_data.setdefault(day.isoformat(), [])
+                if meal_id not in ids:
+                    ids.append(meal_id)
+                    added.append(day.isoformat())
+            save_plan(plan_data)
+        # The recipe page adds in the background and stays on the page
+        if request.accept_mimetypes.best == "application/json":
+            return jsonify(ok=bool(days and meal_id), added=added)
+        view = "month" if request.form.get("view") == "month" else "week"
+        return redirect(url_for("plan", view=view, date=(days[0] if days else date.today()).isoformat()))
 
-    details_by_day = {}
-    for day, ids in plan_data.items():
-        details_by_day[day] = []
-        for meal_id in ids:
-            try:
-                meal = get_meal(meal_id)
-                if meal:
-                    details_by_day[day].append(meal)
-            except requests.RequestException:
-                continue
+    today = date.today()
+    view = "month" if request.args.get("view") == "month" else "week"
+    anchor = parse_date(request.args.get("date"), today)
 
-    saved_meals = []
-    for meal_id in favorite_ids():
-        try:
-            meal = get_meal(meal_id)
-            if meal:
-                saved_meals.append(meal)
-        except requests.RequestException:
-            continue
-    return render_template("plan.html", plan=details_by_day, saved=saved_meals)
+    if view == "week":
+        start = week_start(anchor)
+        end = start + timedelta(days=6)
+        dates = [start + timedelta(days=i) for i in range(7)]
+        prev_date, next_date = start - timedelta(days=7), start + timedelta(days=7)
+        start_text = f"{start:%b} {start.day}" + (f", {start.year}" if start.year != end.year else "")
+        label = f"{start_text} – {end:%b} {end.day}, {end.year}"
+    else:
+        first = anchor.replace(day=1)
+        days_in_month = calendar.monthrange(first.year, first.month)[1]
+        rows = math.ceil((first.weekday() + days_in_month) / 7)
+        start = week_start(first)
+        dates = [start + timedelta(days=i) for i in range(rows * 7)]
+        prev_date = (first - timedelta(days=1)).replace(day=1)
+        next_date = (first + timedelta(days=32)).replace(day=1)
+        label = f"{first:%B %Y}"
+
+    saved_ids = favorite_ids()
+    planned_ids = [meal_id for day in dates for meal_id in plan_data.get(day.isoformat(), [])]
+    meals_by_id = get_meals(planned_ids + saved_ids)
+    costs = {meal_id: cost_for(meal) for meal_id, meal in meals_by_id.items()}
+
+    days = []
+    for day in dates:
+        meals = [meals_by_id[meal_id] for meal_id in plan_data.get(day.isoformat(), []) if meal_id in meals_by_id]
+        priced = [costs[meal["idMeal"]] for meal in meals if costs[meal["idMeal"]] is not None]
+        days.append({
+            "date": day, "key": day.isoformat(), "meals": meals,
+            "total": round(sum(priced), 2) if priced else None,
+            "in_month": view == "week" or day.month == anchor.month,
+        })
+
+    return render_template(
+        "plan.html", view=view, anchor=anchor, label=label, days=days, today=today,
+        prev_date=prev_date, next_date=next_date, costs=costs,
+        saved=[meals_by_id[meal_id] for meal_id in saved_ids if meal_id in meals_by_id]
+    )
 
 
 @app.route("/plan/remove", methods=["POST"])
 def remove_from_plan():
-    day = request.form.get("day")
+    key = request.form.get("date", "")
     meal_id = request.form.get("meal_id")
-    weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-    data = load_json(PLAN_FILE, {weekday: [] for weekday in weekdays})
-    if day in data and meal_id in data[day]:
-        data[day].remove(meal_id)
-        save_json(PLAN_FILE, data)
-    return redirect(url_for("plan"))
+    data = load_plan()
+    if meal_id in data.get(key, []):
+        data[key].remove(meal_id)
+        save_plan(data)
+    return redirect(request.referrer or url_for("plan"))
+
+
+@app.route("/plan/move", methods=["POST"])
+def move_in_plan():
+    """Calendar drag & drop. JSON body: {"meal_id", "from": date or null, "to": date or null, "index"}.
+    from = null adds a saved recipe; to = null removes the meal from the plan;
+    index = position in the target day (left out = end of the day)."""
+    body = request.get_json(silent=True) or {}
+    meal_id = str(body.get("meal_id") or "")
+    source = parse_date(body.get("from"))
+    target = parse_date(body.get("to"))
+    if not meal_id or (source is None and target is None):
+        return jsonify(ok=False), 400
+
+    data = load_plan()
+    # A meal can only be on a given day once
+    if target and source != target and meal_id in data.get(target.isoformat(), []):
+        return jsonify(ok=False), 409
+    if source:
+        ids = data.get(source.isoformat(), [])
+        if meal_id not in ids:
+            return jsonify(ok=False), 404
+        ids.remove(meal_id)
+    if target:
+        ids = data.setdefault(target.isoformat(), [])
+        index = body.get("index")
+        if not isinstance(index, int) or not 0 <= index <= len(ids):
+            index = len(ids)
+        ids.insert(index, meal_id)
+    save_plan(data)
+    return jsonify(ok=True)
 
 
 if __name__ == "__main__":

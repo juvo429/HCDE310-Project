@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import recipe_card %}
+
+{% block title %}{{ 'Results for “%s”'|format(query) if query else 'Recommended recipes' }} · Meal Budget{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-head">
+        <h1>{% if query %}Results for “{{ query }}”{% else %}Recommended recipes{% endif %}</h1>
+        <span class="count">{{ meals|length }} meals</span>
+    </div>
+
+    {% if meals %}
+    <div class="grid">
+        {% for meal in meals %}
+            {{ recipe_card(meal, costs, favorites) }}
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No meals found under that cost. Try a different search or raise your limit.</p>
+    {% endif %}
+</section>
+{% endblock %}

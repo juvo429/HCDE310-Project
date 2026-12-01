@@ -1,0 +1,51 @@
+{# Shared pieces used by several pages #}
+
+{% macro price_text(cost) -%}
+    {{ '$%.2f'|format(cost) if cost is not none else 'Price unavailable' }}
+{%- endmacro %}
+
+{# Max price slider ($0–$25). At $25 it shows "Any" and sends no max_cost (no limit).
+   editable=True shows a box the user can type a price into instead of plain text. #}
+{% macro price_slider(value, editable=False) %}
+<div class="price-slider">
+    <input type="range" min="0" max="25" step="1" aria-label="Maximum price">
+    {% if editable %}
+    <label class="price-box">$<input type="number" min="0" max="25" step="1" placeholder="Any" aria-label="Maximum price in dollars"></label>
+    {% else %}
+    <span class="price-value" aria-hidden="true"></span>
+    {% endif %}
+    <input type="hidden" name="max_cost" value="{{ value }}">
+</div>
+{% endmacro %}
+
+{% macro bookmark_icon() -%}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-5-6 5z"/></svg>
+{%- endmacro %}
+
+{# Full-size recipe card with save button (home, search, saved) #}
+{% macro recipe_card(meal, costs, favorites) %}
+{% set is_saved = meal.idMeal in favorites %}
+<article class="card">
+    <a class="card-link" href="{{ url_for('details', meal_id=meal.idMeal) }}">
+        <div class="card-img">
+            <img src="{{ meal.strMealThumb }}/medium" alt="{{ meal.strMeal }}" loading="lazy">
+            <span class="pill">{{ price_text(costs.get(meal.idMeal)) }}</span>
+        </div>
+        <div class="card-body">
+            <h3>{{ meal.strMeal }}</h3>
+            <p>{{ meal.strCategory or 'Recipe' }} · {{ meal.strArea or 'Cuisine' }}</p>
+        </div>
+    </a>
+    <form class="save-form" action="{{ url_for('toggle_favorite', meal_id=meal.idMeal) }}" method="post">
+        <button class="save{{ ' saved' if is_saved }}" aria-pressed="{{ 'true' if is_saved else 'false' }}"
+                aria-label="{{ 'Remove saved recipe' if is_saved else 'Save recipe' }}"
+                title="{{ 'Remove saved recipe' if is_saved else 'Save recipe' }}">{{ bookmark_icon() }}</button>
+    </form>
+</article>
+{% endmacro %}
+
+{# Small recipe card (home "today", meal plan) #}
+{% macro mini_body(meal, costs) %}
+<div class="mini-img"><img src="{{ meal.strMealThumb }}/small" alt="" loading="lazy"></div>
+<p>{{ meal.strMeal }}<small>{{ price_text(costs.get(meal.idMeal)) }}</small></p>
+{% endmacro %}

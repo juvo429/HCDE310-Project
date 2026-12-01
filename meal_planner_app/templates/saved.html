@@ -1,75 +1,32 @@
-
 {% extends 'base.html' %}
+{% from '_macros.html' import recipe_card %}
+
+{% block title %}Saved recipes · Meal Budget{% endblock %}
 
 {% block content %}
-
-<section class="section saved-page">
-
-    <div class="section-head">
-        <h1>Saved Recipes</h1>
-        <span>{{ meals|length }} saved</span>
+<section class="page">
+    <div class="page-head">
+        <h1>Saved recipes</h1>
+        <span class="count">{{ meals|length }} saved</span>
     </div>
 
     <form class="saved-search" method="get">
-        <input
-            name="q"
-            value="{{ query }}"
-            placeholder="Search saved recipes"
-        >
-        <button>Search</button>
+        <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+            <input type="search" name="q" value="{{ query }}" placeholder="Search saved recipes" aria-label="Search saved recipes">
+        </label>
+        <button class="outline-btn">Search</button>
     </form>
 
     {% if meals %}
-
-    <div class="cards">
-
+    <div class="grid">
         {% for meal in meals %}
-
-        <article class="meal-card">
-            <a href="{{ url_for('details', meal_id=meal.idMeal) }}">
-                <img
-                    src="{{ meal.strMealThumb }}"
-                    alt="{{ meal.strMeal }}"
-                >
-
-                <div class="card-info">
-                    <h3>{{ meal.strMeal }}</h3>
-
-                    <p>
-                        {{ meal.strCategory or 'Recipe' }}
-                        ·
-                        {{ meal.strArea or 'Cuisine' }}
-                    </p>
-
-                    <span class="price">
-                        ${{ '%.2f'|format(costs.get(meal.idMeal, 0)) }}
-                    </span>
-                </div>
-            </a>
-
-            <form
-                action="{{ url_for('toggle_favorite', meal_id=meal.idMeal) }}"
-                method="post"
-                class="bookmark"
-            >
-                <button title="Remove saved recipe">▮</button>
-            </form>
-        </article>
-
+            {{ recipe_card(meal, costs, favorites) }}
         {% endfor %}
-
     </div>
-
     {% else %}
-
-    <p class="empty">
-        No saved recipes yet. Browse and bookmark meals you want to keep.
-    </p>
-
-    <a class="primary inline" href="/">Browse meals</a>
-
+    <p class="empty">No saved recipes yet. Browse and bookmark meals you want to keep.</p>
+    <p style="margin-top: 16px"><a class="outline-btn solid" href="{{ url_for('search') }}">Browse meals</a></p>
     {% endif %}
-
 </section>
-
 {% endblock %}

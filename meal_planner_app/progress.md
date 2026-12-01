@@ -10,6 +10,8 @@ A user can search for a meal by name and maximum price, see its estimated cost, 
 - [ ] See the recipe on Saved Recipes.
 - [ ] Restart the app and confirm the saved recipe remains.
 
+![Main Flow Diagram](/HW6/hw-6-diagram.jpg)
+
 ## JSON Persistence
 - [ ] `favorites.json` loads with `json.load()` or defaults to an empty list of IDs.
 - [ ] Bookmark toggles the meal ID.
