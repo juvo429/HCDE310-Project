@@ -63,7 +63,7 @@
       "price": 1.861,
       "unit": "per lb",
       "period": "October 2026",
-      "fetched_month": "2026-11"
+      "fetched_month": "2026-12"
     },
     "APU0000709112": {
       "series_id": "APU0000709112",
@@ -85,6 +85,22 @@
       "series_id": "APU0000704111",
       "item_name": "Bacon, sliced",
       "price": 6.686,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-12"
+    },
+    "APU0000701322": {
+      "series_id": "APU0000701322",
+      "item_name": "Spaghetti and macaroni",
+      "price": 1.384,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-12"
+    },
+    "APU0000711211": {
+      "series_id": "APU0000711211",
+      "item_name": "Bananas",
+      "price": 0.655,
       "unit": "per lb",
       "period": "October 2026",
       "fetched_month": "2026-12"

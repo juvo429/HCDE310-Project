@@ -1,6 +1,7 @@
 # A user can search for a meal by name and maximum price, see its estimated cost, save it with the bookmark, and see it in their Saved Recipes.
 
 ## Flow Drawing
+![App Flow Diagram](hw-6-diagram.jpg)
 
 ## Recording (Shows saved data working as well)
 ![App Flow Recording](App_Flow.mp4)
