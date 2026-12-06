@@ -11,7 +11,7 @@
 </head>
 <body>
 
-    {% from '_macros.html' import price_slider %}
+    {% from '_macros.html' import price_input %}
     {% set on_search = request.endpoint == 'search' %}
     <nav class="nav">
         <a class="logo" href="{{ url_for('index') }}" aria-label="Home">Meal Budget</a>
@@ -26,7 +26,7 @@
                        value="{{ request.args.get('q', '') if on_search else '' }}">
             </label>
 
-            {{ price_slider(request.args.get('max_cost', '') if on_search else '') }}
+            {{ price_input(request.args.get('max_cost', '') if on_search else '') }}
         </form>
         {% endif %}
 

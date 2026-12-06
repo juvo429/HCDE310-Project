@@ -57,7 +57,7 @@ p { text-wrap: pretty; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--r-sm); }
 
 /* Numbers that line up */
-.pill, .price, .tag, .day-total, .mini small, .today-total, .price-value, .price-box input,
+.pill, .price, .tag, .day-total, .mini small, .today-total, .price-box input,
 .count, .range-label, .mdate, .dp-day, .order, .picker li span { font-variant-numeric: tabular-nums; }
 
 /* ---------- Floating nav ---------- */
@@ -116,55 +116,7 @@ p { text-wrap: pretty; }
 .search-bar input { flex: 1; min-width: 0; border: none; outline: none; background: none; }
 .search-bar input::placeholder { color: var(--muted); }
 
-/* Max price slider: thin track filled up to the thumb, value as text */
-.price-slider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1 1 220px;
-  max-width: 300px;
-}
-.price-slider input[type=range] {
-  flex: 1;
-  min-width: 96px;
-  height: 4px;
-  margin: 8px 0;
-  border-radius: 2px;
-  background: linear-gradient(to right, var(--secondary) 0 var(--pct, 100%), var(--line) var(--pct, 100%) 100%);
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.price-slider input[type=range]:focus-visible { outline-offset: 8px; }
-.price-slider input[type=range]::-moz-range-track { background: transparent; }
-.price-slider input[type=range]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 16px; height: 16px;
-  border-radius: 50%;
-  background: var(--white);
-  border: 2px solid var(--primary);
-  box-shadow: 0 1px 4px rgba(var(--shadow), 0.2);
-  transition: transform var(--t-color) var(--ease);
-}
-.price-slider input[type=range]::-moz-range-thumb {
-  width: 12px; height: 12px;
-  border-radius: 50%;
-  background: var(--white);
-  border: 2px solid var(--primary);
-  box-shadow: 0 1px 4px rgba(var(--shadow), 0.2);
-}
-.price-slider input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.15); }
-.price-slider input[type=range]:active::-webkit-slider-thumb { transform: scale(0.95); }
-.price-value {
-  min-width: 40px;
-  text-align: right;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  font-weight: 600;
-  color: var(--primary);
-}
-
-/* Typeable price box (home hero) */
+/* Max price box (nav and home hero) */
 .price-box {
   display: flex;
   align-items: center;
@@ -183,7 +135,7 @@ p { text-wrap: pretty; }
 .price-box:hover { border-color: var(--secondary); }
 .price-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--sage-tint); }
 .price-box input {
-  width: 32px;
+  width: 5ch;
   border: none;
   outline: none;
   background: none;
@@ -403,7 +355,6 @@ footer {
 .search-hero h1 span { color: var(--primary); }
 .hero-price { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
 .hero-price .label { font-size: 0.875rem; line-height: 1.25rem; }
-.hero-price .price-slider { max-width: 380px; }
 .hero-row { display: flex; gap: 12px; }
 .hero-search { flex: 1 1 auto; max-width: none; padding: 12px 24px; font-size: 1rem; line-height: 1.5rem; }
 .hero-search svg { width: 20px; height: 20px; }
@@ -884,7 +835,7 @@ footer {
 @media (max-width: 720px) {
   .nav { top: 8px; width: calc(100% - 16px); margin-top: 8px; padding: 8px 8px 8px 16px; }
   .search-bar { flex: 1 1 100%; order: 3; }
-  .nav .price-slider { order: 4; max-width: none; flex-basis: 100%; }
+  .nav .price-box { order: 4; }
   .page { margin: 16px; padding: 24px 16px 32px; }
   .home { padding: 0 16px; margin: 24px auto; }
   .panel, .sidebar { padding: 24px 16px; }

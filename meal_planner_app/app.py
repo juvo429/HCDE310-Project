@@ -734,9 +734,10 @@ def cost_for(meal):
 
 
 def parse_price(value):
-    """'' means no limit. Raises ValueError for text that isn't a number."""
-    value = (value or "").strip()
-    return float(value) if value else None
+    """Typed max price ("12", "$12.50", "12 dollars"): the first number in the text.
+    Blank text, or text with no number in it, means no limit."""
+    match = re.search(r"\d+(?:\.\d+)?|\.\d+", (value or "").replace(",", ""))
+    return float(match.group(0)) if match else None
 
 
 def filter_by_cost(meals, costs, max_cost):

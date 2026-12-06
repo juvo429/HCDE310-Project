@@ -4,18 +4,10 @@
     {{ '$%.2f'|format(cost) if cost is not none else 'Price unavailable' }}
 {%- endmacro %}
 
-{# Max price slider ($0–$25). At $25 it shows "Any" and sends no max_cost (no limit).
-   editable=True shows a box the user can type a price into instead of plain text. #}
-{% macro price_slider(value, editable=False) %}
-<div class="price-slider">
-    <input type="range" min="0" max="25" step="1" aria-label="Maximum price">
-    {% if editable %}
-    <label class="price-box">$<input type="number" min="0" max="25" step="1" placeholder="Any" aria-label="Maximum price in dollars"></label>
-    {% else %}
-    <span class="price-value" aria-hidden="true"></span>
-    {% endif %}
-    <input type="hidden" name="max_cost" value="{{ value }}">
-</div>
+{# Max price box. Sent as max_cost; left blank it means no price limit. #}
+{% macro price_input(value) %}
+<label class="price-box">$<input type="text" name="max_cost" value="{{ value }}" inputmode="decimal"
+       autocomplete="off" placeholder="Any" aria-label="Maximum price in dollars"></label>
 {% endmacro %}
 
 {% macro bookmark_icon() -%}

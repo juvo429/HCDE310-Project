@@ -25,61 +25,33 @@ document.addEventListener('submit', async e => {
   }
 });
 
-/* Max price sliders ($0–$25): the nav, plus the home page hero.
-   All sliders on a page stay in sync. Each sends its value as max_cost; at $25 it shows "Any"
-   and sends nothing, which means no price limit. */
+/* Max price boxes (the nav, plus the home page hero) stay in sync and remember the last
+   price typed. Blank means no price limit, and a blank box isn't sent with the search. */
 (function () {
-  const sliders = [...document.querySelectorAll('.price-slider')];
-  if (!sliders.length) return;
-  const MIN = 0, MAX = 25;
+  const boxes = [...document.querySelectorAll('input[name="max_cost"]')];
+  if (!boxes.length) return;
+  const KEY = 'mealbudget.maxPrice';
   const nav = document.getElementById('nav-search');
   const onSearch = nav && nav.dataset.onSearch === 'true';
 
-  const clamp = v => Math.min(MAX, Math.max(MIN, Math.round(Number(v) || 0)));
-  const remember = v => { try { localStorage.setItem('mealbudget.maxPrice', String(v)); } catch {} };
-  const recall = () => {
-    try { const v = localStorage.getItem('mealbudget.maxPrice'); if (v !== null) return clamp(v); } catch {}
-    return MAX;
-  };
-
-  // The search page's URL wins; other pages use the last value picked
-  const urlValue = nav ? nav.querySelector('input[name="max_cost"]').value : '';
-  let max = onSearch ? (urlValue === '' ? MAX : clamp(urlValue)) : recall();
-
-  // `typing` = the price box being typed in; it isn't rewritten mid-typing
-  function show(typing) {
-    sliders.forEach(s => {
-      const range = s.querySelector('input[type="range"]');
-      const hidden = s.querySelector('input[type="hidden"]');
-      range.value = max;
-      range.style.setProperty('--pct', ((max - MIN) / (MAX - MIN)) * 100 + '%');
-      range.setAttribute('aria-valuetext', max === MAX ? 'Any price' : `$${max}`);
-      const text = s.querySelector('.price-value');
-      if (text) text.textContent = max === MAX ? 'Any' : `$${max}`;
-      const box = s.querySelector('.price-box input');
-      if (box && box !== typing) box.value = max === MAX ? '' : max;   // blank box = "Any"
-      hidden.value = max;
-      hidden.disabled = max === MAX;
-    });
+  // The search page shows the price it searched with; other pages show the last one typed
+  if (!onSearch) {
+    let saved = '';
+    try { saved = localStorage.getItem(KEY) || ''; } catch {}
+    boxes.forEach(b => { b.value = saved; });
   }
-  show();
-  remember(max);
 
-  sliders.forEach(s => {
-    const range = s.querySelector('input[type="range"]');
-    range.addEventListener('input', () => { max = clamp(range.value); show(); remember(max); });
-    // On the search page, letting go of the nav slider re-runs the search
-    range.addEventListener('change', () => { if (onSearch && s.closest('form') === nav) nav.requestSubmit(); });
-
-    // Typed price: moves the slider as you type; blank or $25+ means no limit
-    const box = s.querySelector('.price-box input');
-    if (box) {
-      box.addEventListener('input', () => {
-        max = box.value === '' ? MAX : clamp(box.value);
-        show(box);
-        remember(max);
-      });
-      box.addEventListener('change', () => show());   // tidy the box (e.g. 12.7 -> 13, 30 -> Any)
-    }
+  boxes.forEach(box => {
+    box.addEventListener('input', () => {
+      boxes.forEach(b => { if (b !== box) b.value = box.value; });
+      try { localStorage.setItem(KEY, box.value.trim()); } catch {}
+    });
   });
+
+  document.addEventListener('submit', e => {
+    const box = e.target.querySelector('input[name="max_cost"]');
+    if (box && box.value.trim() === '') box.disabled = true;
+  });
+  // Coming back with the browser's back button: turn blank boxes back on
+  window.addEventListener('pageshow', () => boxes.forEach(b => { b.disabled = false; }));
 })();
