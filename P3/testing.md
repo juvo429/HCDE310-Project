@@ -9,7 +9,34 @@ Tester A - University of Washington undergrad, living in on campus apartment
 Tester B - Western Washington University undergrad, living in off campus apartment
 Tester C - University of Washington undergrad, living in off campus apartment
 
-### Testing Procedure
-Testers are instructed to complete the a procedure without any guidance from us. They are instructed to walk through their thought process as they go through the steps, telling us what they are looking for/doing/anything they are confused about or having trouble with.
+## Testing Procedure
+Testers are instructed to complete the a procedure without any guidance from us. They are instructed to walk through their thought process as they go through the steps, telling us what they are looking for/doing/anything they are confused about or having trouble with. Users should be able to navigate through the procedure in under 5 minutes.
 
-Introduction: This app is a meal planning and budgeting app created to help students browse for recipes affordable recipes, and 
+We will instruct users via the following information:
+### Introduction 
+This app is a meal planning and budgeting app created for university students on a budget. The app has the following features: 
+- Browse recipes
+- View recipe prices based on national average ingredient prices
+- Save recipes
+- Create meal plans
+
+I will give you a set of instructions to follow, and you should navigate through the app accordingly. I am not allowed to give you any specific information on where to find certain features within the app. Walk me through what you are doing as you go through the app. (e.g. "I'm looking for a button to save this recipe", "I'm having trouble finding X", etc.) 
+
+### Procedure
+1. Set the budget range to your desired value
+2. Search for "salad"
+3. Browse results and "save" 1+ recipes
+4. Do the same thing with searches for "chicken" and "pancakes"
+5. Go to the meal planner and create a meal plan for this Friday and Saturday using the recipes you have saved.
+
+## Testing Results
+
+### User A
+
+### User B
+
+### User C
+
+## Overall User Testing Results
+
+## Changes to the App Based on Testing
