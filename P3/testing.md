@@ -20,10 +20,12 @@ This app is a meal planning and budgeting app created for university students on
 - Save recipes
 - Create meal plans
 
-I will give you a set of instructions to follow, and you should navigate through the app accordingly. I am not allowed to give you any specific information on where to find certain features within the app. Walk me through what you are doing as you go through the app. (e.g. "I'm looking for a button to save this recipe", "I'm having trouble finding X", etc.) 
+I will give you a set of instructions to follow, and you should navigate through the app accordingly. I am not allowed to give you any specific information on where to find certain features within the app. 
+
+Walk me through what you are doing as you go through the app. (e.g. "I'm searching for X recipes now", "I'm looking for a button to save this recipe", "I'm having trouble finding X", etc.) 
 
 ### Procedure
-1. Set the budget range to your desired value
+1. Set the maximum budget to your desired value
 2. Search for "salad"
 3. Browse results and "save" 1+ recipes
 4. Do the same thing with searches for "chicken" and "pancakes"
