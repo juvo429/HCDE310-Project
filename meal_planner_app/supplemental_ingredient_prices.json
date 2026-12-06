@@ -1,7 +1,43 @@
 {
-  "updated_month": "2026-11",
-  "source": "Gemini-assisted web research",
+  "updated_month": "2026-12",
+  "source": "AI-assisted web research: Gemini (Nov 2026 entries) and Claude (Dec 2026 entries); single-retailer shelf prices",
   "prices": {
+    "allspice": {
+      "item_name": "McCormick Ground Allspice (0.9 oz Bottle)",
+      "price": 3.967,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/10535116",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "apple cider vinegar": {
+      "item_name": "Great Value Apple Cider Vinegar (32 fl oz)",
+      "price": 0.074,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/10451000",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "arugula": {
+      "item_name": "Marketside Organic Baby Arugula (5 oz Clamshell)",
+      "price": 0.552,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/998269547",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "asparagus": {
+      "item_name": "Fresh Green Whole Asparagus Bunch (sold by weight)",
+      "price": 3.52,
+      "unit": "per lb",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/44390952",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
     "avocados": {
       "item_name": "Fresh Hass Avocados",
       "price": 0.73,
@@ -19,6 +55,15 @@
       "source_url": "https://www.walmart.com/ip/Great-Value-Double-Acting-Baking-Powder-8-1-oz/16627955",
       "location": "United States",
       "research_date": "2026-11-30"
+    },
+    "bean sprouts": {
+      "item_name": "Fresh Mung Bean Sprouts (16 oz)",
+      "price": 0.249,
+      "unit": "per oz",
+      "source": "H-E-B (single-retailer price)",
+      "source_url": "https://www.heb.com/product-detail/fresh-mung-bean-sprouts-16-oz/454850",
+      "location": "United States (heb.com listing)",
+      "research_date": "2026-12-06"
     },
     "beans": {
       "item_name": "Great Value Black Beans (15 oz Can)",
@@ -56,6 +101,15 @@
       "location": "United States",
       "research_date": "2026-11-30"
     },
+    "brown sugar": {
+      "item_name": "Great Value Light Brown Sugar (32 oz)",
+      "price": 0.97,
+      "unit": "per lb",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/10315012",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
     "butter": {
       "item_name": "Great Value Unsalted Butter (16 oz)",
       "price": 3.06,
@@ -92,6 +146,15 @@
       "location": "Federal Way, WA, USA (Seattle Metro)",
       "research_date": "2026-11-30"
     },
+    "chicken stock": {
+      "item_name": "Great Value Chicken Broth (32 oz Carton)",
+      "price": 0.047,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/10899013",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
     "chickpeas": {
       "item_name": "Great Value Garbanzos Chick Peas (15.5 oz Can)",
       "price": 0.06,
@@ -100,6 +163,24 @@
       "source_url": "https://www.walmart.com/ip/Great-Value-Garbanzos-Chick-Peas-15-5-oz/10534041",
       "location": "United States",
       "research_date": "2026-11-30"
+    },
+    "chili powder": {
+      "item_name": "Great Value Chili Powder (3 oz)",
+      "price": 0.36,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/157643393",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "chorizo": {
+      "item_name": "Palacios Spanish Chorizo (7.9 oz)",
+      "price": 1.265,
+      "unit": "per oz",
+      "source": "H-E-B (single-retailer price)",
+      "source_url": "https://www.heb.com/product-detail/palacios-chorizo/597890",
+      "location": "United States (heb.com listing)",
+      "research_date": "2026-12-06"
     },
     "cinnamon": {
       "item_name": "Great Value Ground Cinnamon (4.2 oz)",
@@ -137,6 +218,15 @@
       "location": "Federal Way, WA, USA (Seattle Metro)",
       "research_date": "2026-11-30"
     },
+    "cucumber": {
+      "item_name": "Fresh Cucumber, Each",
+      "price": 0.66,
+      "unit": "per each",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/44390954",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
     "dried oregano": {
       "item_name": "Great Value Oregano Leaves (0.87 oz)",
       "price": 1.22,
@@ -146,6 +236,24 @@
       "location": "United States",
       "research_date": "2026-11-30"
     },
+    "feta": {
+      "item_name": "Frigo Crumbled Feta Cheese (5 oz Cup)",
+      "price": 0.656,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/34729673",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "fish sauce": {
+      "item_name": "Three Crabs Brand Fish Sauce (23.06 fl oz)",
+      "price": 0.867,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/10543878",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
     "flour tortillas": {
       "item_name": "Mission Super Soft Flour Tortillas, Soft Taco Size (10 Count)",
       "price": 0.28,
@@ -154,6 +262,87 @@
       "source_url": "https://www.walmart.com/c/kp/day-food-supply",
       "location": "United States",
       "research_date": "2026-11-30"
+    },
+    "fresh chillies": {
+      "item_name": "Fresh Jalapeno Peppers (sold by weight; used for fresh chillies)",
+      "price": 1.72,
+      "unit": "per lb",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/44391018",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "garam masala": {
+      "item_name": "27 Peaks Garam Masala (12.3 oz Bottle)",
+      "price": 0.994,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/12020501120",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "garlic": {
+      "item_name": "Fresh Whole Garlic Bulb, Each",
+      "price": 0.72,
+      "unit": "per each",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/44391100",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "garlic powder": {
+      "item_name": "Great Value Garlic Powder (3.4 oz)",
+      "price": 0.318,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/676979470",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "ginger": {
+      "item_name": "Fresh Ginger Root (sold by weight)",
+      "price": 3.97,
+      "unit": "per lb",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/44391005",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "greek yogurt": {
+      "item_name": "Great Value Plain Nonfat Greek Yogurt (32 oz Tub)",
+      "price": 0.102,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/26559565",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "green beans": {
+      "item_name": "Marketside Fresh Green Beans (12 oz)",
+      "price": 3.293,
+      "unit": "per lb",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/14053328",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "green onions": {
+      "item_name": "Fresh Green Onions Bunch, Each",
+      "price": 0.96,
+      "unit": "per each",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/51259361",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "ground cumin": {
+      "item_name": "Great Value Ground Cumin (2.5 oz)",
+      "price": 0.548,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/985501095",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
     },
     "ground turkey": {
       "item_name": "Butterball All Natural Fresh Ground Turkey, 93/7% (1 lb Tray)",
@@ -172,6 +361,15 @@
       "source_url": "https://www.walmart.com/store/3794-federal-way-wa/bakery",
       "location": "Federal Way, WA, USA (Seattle Metro)",
       "research_date": "2026-11-30"
+    },
+    "honey": {
+      "item_name": "Great Value Honey (12 oz Plastic Bear)",
+      "price": 0.312,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/20647992",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
     },
     "ketchup": {
       "item_name": "Great Value Tomato Ketchup (38 oz)",
@@ -199,6 +397,42 @@
       "source_url": "https://www.walmart.com/ip/Great-Value-Lentils-1-lb/545884744",
       "location": "United States",
       "research_date": "2026-11-30"
+    },
+    "lettuce": {
+      "item_name": "Fresh Iceberg Lettuce, Each",
+      "price": 1.88,
+      "unit": "per each",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/10402650",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "limes": {
+      "item_name": "Fresh Lime, Each",
+      "price": 0.25,
+      "unit": "per each",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/44391008",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "mangoes": {
+      "item_name": "Fresh Yellow Mangoes, Each",
+      "price": 0.76,
+      "unit": "per each",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/c/kp/fresh-mango",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "maple syrup": {
+      "item_name": "Great Value Pure Maple Syrup (12.5 fl oz)",
+      "price": 0.638,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/13925187",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
     },
     "mayonnaise": {
       "item_name": "Great Value Mayonnaise (30 fl oz)",
@@ -245,6 +479,15 @@
       "location": "United States",
       "research_date": "2026-11-30"
     },
+    "olives": {
+      "item_name": "Great Value Medium Pitted Black Olives (6 oz Can)",
+      "price": 0.328,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/c/kp/black-olives",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
     "onions": {
       "item_name": "Fresh Yellow Onions (3 lb Bag)",
       "price": 0.61,
@@ -272,6 +515,51 @@
       "location": "United States",
       "research_date": "2026-11-30"
     },
+    "parsley": {
+      "item_name": "Fresh Italian Parsley Bunch, Each",
+      "price": 0.97,
+      "unit": "per each",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/44391168",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "peanut butter": {
+      "item_name": "Great Value Creamy Peanut Butter (16 oz)",
+      "price": 0.124,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/3716446909",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "peanuts": {
+      "item_name": "Great Value Dry Roasted Peanuts (16 oz)",
+      "price": 0.161,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/10448531",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "quinoa": {
+      "item_name": "Great Value Organic White Quinoa (16 oz)",
+      "price": 0.215,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/51258803",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "radishes": {
+      "item_name": "Fresh Radishes (8 oz)",
+      "price": 0.236,
+      "unit": "per oz",
+      "source": "Target (single-retailer price)",
+      "source_url": "https://www.target.com/p/radishes-8oz/-/A-14919620",
+      "location": "United States (target.com listing)",
+      "research_date": "2026-12-06"
+    },
     "red onions": {
       "item_name": "Fresh Whole Red Onion",
       "price": 0.96,
@@ -281,6 +569,33 @@
       "location": "Federal Way, WA, USA (Seattle Metro)",
       "research_date": "2026-11-30"
     },
+    "red wine vinegar": {
+      "item_name": "Great Value Red Wine Vinegar (12.7 fl oz)",
+      "price": 0.183,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/cp/vinegar/9616656",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "rice noodles": {
+      "item_name": "Thai Kitchen Gluten Free Stir Fry Rice Noodles (14 oz Box)",
+      "price": 0.337,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/25876539",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "rice vinegar": {
+      "item_name": "Marukan Genuine Brewed Rice Vinegar (12 fl oz)",
+      "price": 0.248,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/25568349",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
     "salt": {
       "item_name": "Morton Iodized Table Salt (26 oz)",
       "price": 0.07,
@@ -289,6 +604,51 @@
       "source_url": "https://www.walmart.com/ip/Morton-Iodized-Salt-26-oz/10448936",
       "location": "United States",
       "research_date": "2026-11-30"
+    },
+    "sesame oil": {
+      "item_name": "Cookwell Toasted Pure Sesame Oil (17 fl oz)",
+      "price": 0.536,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/22101581",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "sesame seeds": {
+      "item_name": "Great Value Sesame Seeds (2.2 oz)",
+      "price": 0.964,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/c/kp/seasame",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "shallots": {
+      "item_name": "Fresh Whole Shallots (16 oz Bag)",
+      "price": 2.88,
+      "unit": "per lb",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/17358255648",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "sherry vinegar": {
+      "item_name": "Don Bruno Aged Sherry Vinegar (25.35 fl oz)",
+      "price": 0.789,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/111484562",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "sour cream": {
+      "item_name": "Great Value Original Sour Cream (16 oz Tub)",
+      "price": 0.115,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/12335111",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
     },
     "soy sauce": {
       "item_name": "Signature SELECT Soy Sauce (10 fl oz)",
@@ -308,6 +668,24 @@
       "location": "Federal Way, WA, USA (Seattle Metro)",
       "research_date": "2026-11-30"
     },
+    "sunflower oil": {
+      "item_name": "Great Value Sunflower Oil (48 fl oz Bottle)",
+      "price": 0.163,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/915552700",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "sweetened condensed milk": {
+      "item_name": "Great Value Sweetened Condensed Milk (14 oz Can)",
+      "price": 0.159,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/10534165",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
     "tomato paste": {
       "item_name": "Great Value Tomato Paste (6 oz)",
       "price": 0.15,
@@ -326,6 +704,15 @@
       "location": "United States",
       "research_date": "2026-11-30"
     },
+    "turmeric": {
+      "item_name": "Great Value Ground Turmeric (2 oz)",
+      "price": 0.985,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/446901861",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
     "vanilla extract": {
       "item_name": "Great Value Pure Vanilla Extract (2 fl oz)",
       "price": 2.69,
@@ -343,6 +730,24 @@
       "source_url": "https://www.walmart.com/c/kp/oil-based-products",
       "location": "United States",
       "research_date": "2026-11-30"
+    },
+    "white wine vinegar": {
+      "item_name": "Great Value White Wine Vinegar (12.7 fl oz)",
+      "price": 0.183,
+      "unit": "per fl oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/524659395",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
+    },
+    "yeast": {
+      "item_name": "Fleischmann's Active Dry Yeast (3 x 0.25 oz Packets)",
+      "price": 2.293,
+      "unit": "per oz",
+      "source": "Walmart (single-retailer price)",
+      "source_url": "https://www.walmart.com/ip/13448681",
+      "location": "United States (walmart.com listing)",
+      "research_date": "2026-12-06"
     }
   }
 }

@@ -201,16 +201,19 @@ def refresh_bls_prices(series_ids=None, force=False):
 def find_bls_series(ingredient_name):
     lower_name = ingredient_name.lower()
     # Do not mistake eggplant for eggs or stocks/broths for whole chicken.
-    if "stock" in lower_name or "broth" in lower_name:
+    if any(term in lower_name for term in ("stock", "broth", "starch")):
         return None
-    # These BLS series describe specific forms of the food, not all variations.
-    if "rice" in lower_name and any(term in lower_name for term in ("brown", "sushi", "short grain", "noodle", "rice paper")):
+    # These BLS series describe specific forms of the food, not all variations
+    # (e.g. rice vinegar is not rice, potato starch is not potatoes, coconut milk is not milk).
+    if "rice" in lower_name and any(term in lower_name for term in ("brown", "sushi", "short grain", "noodle", "rice paper", "vinegar", "flour", "wine")):
         return None
-    if "milk" in lower_name and any(term in lower_name for term in ("skim", "nonfat", "low fat", "2%", "2 percent")):
+    if "milk" in lower_name and any(term in lower_name for term in ("skim", "nonfat", "low fat", "2%", "2 percent", "coconut", "almond", "oat", "soy", "condensed", "evaporated", "buttermilk")):
         return None
-    if "tomato" in lower_name and any(term in lower_name for term in ("canned", "paste", "puree", "sauce")):
+    if "tomato" in lower_name and any(term in lower_name for term in ("canned", "paste", "puree", "sauce", "ketchup", "dried", "juice")):
         return None
-    if "sugar" in lower_name and "brown" in lower_name:
+    if "sugar" in lower_name and any(term in lower_name for term in ("brown", "syrup", "vanilla")):
+        return None
+    if "flour" in lower_name and any(term in lower_name for term in ("corn", "rice", "buckwheat", "chickpea", "almond", "coconut")):
         return None
     for keyword, series_id in INGREDIENT_SERIES:
         if keyword == "egg":
@@ -232,6 +235,9 @@ def parse_measure(measure):
 
     text = measure.lower().strip().replace("½", "1/2").replace("¼", "1/4").replace("¾", "3/4")
     text = text.replace(",", ".")
+    # "Juice of one", "two sliced"
+    for word, digit in (("one", "1"), ("two", "2"), ("three", "3"), ("four", "4"), ("five", "5"), ("six", "6")):
+        text = re.sub(rf"\b{word}\b", digit, text)
     number_pattern = r"(?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)"
     range_match = re.search(rf"({number_pattern})\s*[-–]\s*({number_pattern})", text)
 
@@ -251,6 +257,9 @@ def parse_measure(measure):
         else:
             match = re.search(number_pattern, text)
             if not match:
+                # "Pinch" / "a dash" / "Knob" with no number means one of them
+                if re.match(r"(a\s+)?(pinch|dash|knob)\b", text):
+                    return 1.0, text
                 return None, ""
             amount = to_number(match.group(0))
             unit_text = text[match.end():].strip()
@@ -261,117 +270,203 @@ def parse_measure(measure):
     return amount, unit_text
 
 
-def quantity_in_bls_unit(measure, ingredient_name, target_unit):
-    """Convert recipe measures to the BLS retail unit when conversion is clear."""
-    amount, unit_text = parse_measure(measure)
-    if amount is None:
-        return None
+# Recipe measures are converted to a base amount: grams (weight), U.S. fluid ounces
+# (volume) or items (count), then to the unit the price is quoted in.
+WEIGHT_UNITS_G = {
+    "g": 1, "gram": 1, "grams": 1, "kg": 1000, "kilogram": 1000, "kilograms": 1000,
+    "oz": 28.349523125, "ounce": 28.349523125, "ounces": 28.349523125,
+    "lb": 453.59237, "lbs": 453.59237, "pound": 453.59237, "pounds": 453.59237,
+}
+_ML = 1 / 29.5735295625
+VOLUME_UNITS_FL_OZ = {
+    "ml": _ML, "milliliter": _ML, "milliliters": _ML, "millilitre": _ML, "millilitres": _ML,
+    "l": 1000 * _ML, "liter": 1000 * _ML, "liters": 1000 * _ML, "litre": 1000 * _ML, "litres": 1000 * _ML,
+    "fl oz": 1, "fluid ounce": 1, "fluid ounces": 1,
+    "cup": 8, "cups": 8, "pint": 16, "pints": 16, "quart": 32, "quarts": 32,
+    "gallon": 128, "gallons": 128,
+    "tbsp": 0.5, "tbsps": 0.5, "tbs": 0.5, "tbls": 0.5, "tblsp": 0.5, "tbl": 0.5,
+    "tablespoon": 0.5, "tablespoons": 0.5,
+    "tsp": 1 / 6, "tsps": 1 / 6, "teaspoon": 1 / 6, "teaspoons": 1 / 6,
+    "knob": 0.5,  # a knob (of butter) is about a tablespoon
+    "dash": 1 / 48, "pinch": 1 / 96,
+}
+# Price units ("per lb", "per each", ...) -> (kind, size of one price unit in base units).
+PRICE_UNITS = {
+    "lb": ("weight", 453.59237), "pound": ("weight", 453.59237),
+    "oz": ("weight", 28.349523125), "ounce": ("weight", 28.349523125),
+    "fl oz": ("volume", 1), "fluid ounce": ("volume", 1),
+    "gallon": ("volume", 128), "liter": ("volume", 1000 * _ML), "litre": ("volume", 1000 * _ML),
+    "each": ("count", 1), "item": ("count", 1), "dozen": ("count", 12),
+}
+# Words that mean the amount is not a countable number of items.
+VAGUE_MEASURE_WORDS = (
+    "handful", "sprig", "splash", "drizzle", "can", "tin", "packet", "pack", "jar",
+    "bottle", "cube", "bag", "box", "garnish", "serve", "taste", "sprinkl",
+)
+SIZE_FACTORS = {"large": 1.3, "big": 1.3, "small": 0.7}
 
-    unit_text = unit_text.lower()
-    unit_text = re.sub(r"\b(of|the|about|approximately|approx\.?)\b", " ", unit_text)
-    unit_text = re.sub(r"\s+", " ", unit_text).strip()
+# Approximate kitchen conversions (common USDA / baking-reference figures), used only when the
+# recipe and the price use different kinds of unit, e.g. "1 tsp" of salt priced per oz.
+#   cup_g: grams in one U.S. cup        each_g: grams in one item ("2 onions")
+#   stick_g: grams in one stick         fl_oz_per_each: juice or chopped volume from one priced item
+#   parts_per_each: parts in one priced item, for counts of parts (garlic cloves per bulb,
+#                   stalks per bunch of celery or green onions)
+INGREDIENT_FACTS = {
+    "garlic powder": {"cup_g": 150},
+    "garlic": {"parts_per_each": 10, "fl_oz_per_each": 1.67},  # ~10 cloves; 1 minced clove ~ 1 tsp
+    "green onion": {"parts_per_each": 7, "fl_oz_per_each": 8},
+    "spring onion": {"parts_per_each": 7, "fl_oz_per_each": 8},
+    "scallion": {"parts_per_each": 7, "fl_oz_per_each": 8},
+    "ginger": {"cup_g": 96, "each_g": 30},  # grated; a "piece" is about a thumb
+    "greek yogurt": {"cup_g": 245},
+    "yogurt": {"cup_g": 245},
+    "honey": {"cup_g": 340},
+    "brown sugar": {"cup_g": 220},
+    "chili powder": {"cup_g": 120},
+    "chilli powder": {"cup_g": 120},
+    "garam masala": {"cup_g": 100},
+    "cumin": {"cup_g": 100},
+    "turmeric": {"cup_g": 145},
+    "allspice": {"cup_g": 95},
+    "yeast": {"cup_g": 136},
+    "olives": {"cup_g": 135, "each_g": 4},
+    "condensed milk": {"cup_g": 306},
+    "jersey royal potato": {"each_g": 40},
+    "new potato": {"each_g": 50},
+    "baby potato": {"each_g": 40},
+    "potato": {"each_g": 213},
+    "shallot": {"each_g": 40},
+    "radish": {"each_g": 9},
+    "chilli": {"each_g": 15},
+    "chili": {"each_g": 15},
+    "jalapeno": {"each_g": 15},
+    "lettuce": {"each_g": 500},
+    "lime": {"fl_oz_per_each": 1.0},  # juice
+    "feta": {"cup_g": 150},
+    "peanut butter": {"cup_g": 258},
+    "peanut": {"cup_g": 146},
+    "quinoa": {"cup_g": 170},
+    "sour cream": {"cup_g": 230},
+    "sesame seed": {"cup_g": 144},
+    "bean sprout": {"cup_g": 104},
+    "parsley": {"fl_oz_per_each": 8},  # one bunch gives about 1 cup chopped
+    "kosher salt": {"cup_g": 145},
+    "salt": {"cup_g": 288},
+    "paprika": {"cup_g": 110},
+    "black pepper": {"cup_g": 110},
+    "cinnamon": {"cup_g": 125},
+    "cornstarch": {"cup_g": 128},
+    "corn starch": {"cup_g": 128},
+    "cornflour": {"cup_g": 128},
+    "corn flour": {"cup_g": 128},
+    "baking powder": {"cup_g": 220},
+    "oregano": {"cup_g": 48},
+    "mustard": {"cup_g": 250},
+    "tomato paste": {"cup_g": 260},
+    "tomato puree": {"cup_g": 260},
+    "ketchup": {"cup_g": 270},
+    "butter": {"cup_g": 227, "stick_g": 113},
+    "icing sugar": {"cup_g": 120},
+    "powdered sugar": {"cup_g": 120},
+    "sugar": {"cup_g": 200},
+    "flour": {"cup_g": 125},
+    "rice": {"cup_g": 185},
+    "lentil": {"cup_g": 190},
+    "chickpea": {"cup_g": 165},
+    "bean": {"cup_g": 170},
+    "parmesan": {"cup_g": 100},
+    "mozzarella": {"cup_g": 113},
+    "cheddar": {"cup_g": 113},
+    "cream cheese": {"cup_g": 232},
+    "spinach": {"cup_g": 30},
+    "mushroom": {"cup_g": 70, "each_g": 18},
+    "onion": {"cup_g": 160, "each_g": 150},
+    "carrot": {"cup_g": 128, "each_g": 60},
+    "tomato": {"cup_g": 180, "each_g": 125},
+    "banana": {"cup_g": 150, "each_g": 120},
+    "egg": {"each_g": 50},
+    "chicken thigh": {"each_g": 150},
+    "chicken leg": {"each_g": 300},
+    "chicken drumstick": {"each_g": 110},
+    "chicken breast": {"each_g": 225},
+    "chicken": {"each_g": 1600},  # a whole bird
+    "bacon": {"each_g": 28},  # one slice
+    "pork chop": {"each_g": 200},
+    "bread": {"each_g": 28},  # one slice
+    "lemon": {"fl_oz_per_each": 1.5},  # juice
+    "celery": {"parts_per_each": 9},
+}
+WHOLE_ITEM_WORDS = ("bulb", "head", "bunch", "whole")
 
-    if target_unit == "dozen":
-        if not unit_text or "egg" in unit_text or "large" in unit_text:
-            return amount / 12
-        if "dozen" in unit_text:
-            return amount
-        return None
 
-    if target_unit == "lb":
-        conversions = {
-            "g": 1 / 453.59237, "gram": 1 / 453.59237, "grams": 1 / 453.59237,
-            "kg": 2.20462262, "kilogram": 2.20462262, "kilograms": 2.20462262,
-            "oz": 1 / 16, "ounce": 1 / 16, "ounces": 1 / 16,
-            "lb": 1, "lbs": 1, "pound": 1, "pounds": 1,
-        }
-        for unit, factor in conversions.items():
-            if re.search(rf"\b{re.escape(unit)}\b", unit_text):
-                return amount * factor
-        return None
-
-    if target_unit == "gallon":
-        return convert_volume_to_fl_oz(amount, unit_text) / 128 if convert_volume_to_fl_oz(amount, unit_text) is not None else None
-
-    return None
+def ingredient_facts(ingredient_name):
+    """Conversion facts for the most specific matching name ("chicken thigh" before "chicken")."""
+    name = normalize_ingredient(ingredient_name)
+    for phrase in sorted(INGREDIENT_FACTS, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(phrase)}(?:s|es)?\b", name):
+            return INGREDIENT_FACTS[phrase]
+    return {}
 
 
-def convert_volume_to_fl_oz(amount, unit_text):
-    """Convert a clearly stated liquid measure to U.S. fluid ounces."""
-    conversions = {
-        "ml": 1 / 29.5735295625, "milliliter": 1 / 29.5735295625,
-        "milliliters": 1 / 29.5735295625, "l": 1000 / 29.5735295625,
-        "liter": 1000 / 29.5735295625, "liters": 1000 / 29.5735295625,
-        "fl oz": 1, "fluid ounce": 1, "fluid ounces": 1,
-        "cup": 8, "cups": 8, "tbsp": 0.5, "tablespoon": 0.5, "tablespoons": 0.5,
-        "tsp": 1 / 6, "teaspoon": 1 / 6, "teaspoons": 1 / 6,
-        "pint": 16, "pints": 16, "quart": 32, "quarts": 32,
-        "gallon": 128, "gallons": 128,
-    }
-    # Match longer units first so "fl oz" is not mistaken for "oz".
-    for unit in sorted(conversions, key=len, reverse=True):
-        if re.search(rf"(?<![a-z]){re.escape(unit)}(?![a-z])", unit_text):
-            return amount * conversions[unit]
-    return None
+def match_unit(unit_text):
+    """Return ("weight", grams) or ("volume", fl oz) for the longest unit named in the text."""
+    best = None
+    for kind, table in (("weight", WEIGHT_UNITS_G), ("volume", VOLUME_UNITS_FL_OZ)):
+        for unit, factor in table.items():
+            if re.search(rf"(?<![a-z]){re.escape(unit)}(?![a-z])", unit_text):
+                if best is None or len(unit) > best[0]:
+                    best = (len(unit), kind, factor)
+    return (best[1], best[2]) if best else (None, None)
 
 
-def convert_supplemental_quantity(measure, price_unit):
-    """Convert recipe measures to the unit used by supplemental grocery data.
+def quantity_in_price_unit(measure, ingredient_name, price_unit):
+    """How many price units (lb, oz, fl oz, each, dozen, ...) a recipe measure uses.
 
-    No density-based volume/weight conversions are guessed. For example, cups of
-    flour cannot be converted to ounces without a reliable ingredient-specific density.
+    Same-kind conversions (grams to lb, tbsp to fl oz) are exact. Cross-kind conversions
+    (tsp of salt to oz, "2 onions" to lb) use the approximate INGREDIENT_FACTS and are
+    skipped when no fact is known. Returns None when the amount can't be worked out.
     """
     amount, unit_text = parse_measure(measure)
     if amount is None:
         return None
-    unit_text = unit_text.lower().strip()
-    unit_text = re.sub(r"\b(of|the|about|approximately|approx\.?)\b", " ", unit_text)
+    unit_text = re.sub(r"\b(of|the|about|approximately|approx\.?)\b", " ", unit_text.lower())
     unit_text = re.sub(r"\s+", " ", unit_text).strip()
-    target = (price_unit or "").lower().strip()
 
-    if target in ("per lb", "per pound"):
-        factors = {"g": 1/453.59237, "gram": 1/453.59237, "grams": 1/453.59237,
-                   "kg": 2.20462262, "kilogram": 2.20462262, "kilograms": 2.20462262,
-                   "oz": 1/16, "ounce": 1/16, "ounces": 1/16,
-                   "lb": 1, "lbs": 1, "pound": 1, "pounds": 1}
-        for unit in sorted(factors, key=len, reverse=True):
-            if re.search(rf"(?<![a-z]){re.escape(unit)}(?![a-z])", unit_text):
-                return amount * factors[unit]
+    target = re.sub(r"^per\s+", "", (price_unit or "").lower().strip())
+    if target not in PRICE_UNITS:
         return None
+    target_kind, target_size = PRICE_UNITS[target]
+    facts = ingredient_facts(ingredient_name)
 
-    if target in ("per oz", "per ounce"):
-        factors = {"g": 1/28.349523125, "gram": 1/28.349523125, "grams": 1/28.349523125,
-                   "kg": 1000/28.349523125, "kilogram": 1000/28.349523125,
-                   "oz": 1, "ounce": 1, "ounces": 1, "lb": 16, "lbs": 16,
-                   "pound": 16, "pounds": 16}
-        for unit in sorted(factors, key=len, reverse=True):
-            if re.search(rf"(?<![a-z]){re.escape(unit)}(?![a-z])", unit_text):
-                return amount * factors[unit]
+    kind, factor = match_unit(unit_text)
+    if kind:
+        base = amount * factor
+    elif re.search(r"\b(sticks?|stalks?|ribs?)\b", unit_text) and "stick_g" in facts:
+        kind, base = "weight", amount * facts["stick_g"]
+    elif any(word in unit_text for word in VAGUE_MEASURE_WORDS):
         return None
+    elif "parts_per_each" in facts and not any(word in unit_text for word in WHOLE_ITEM_WORDS):
+        # "2 cloves" of garlic or "2 sticks" of celery: parts of one priced bulb or bunch
+        kind, base = "count", amount / facts["parts_per_each"]
+    else:
+        # A bare number, or one with descriptions ("2 chopped", "1 large"), is a count of items.
+        kind, base = "count", amount
 
-    if target in ("per fl oz", "per fluid ounce"):
-        return convert_volume_to_fl_oz(amount, unit_text)
-
-    if target in ("per liter", "per litre"):
-        fl_oz = convert_volume_to_fl_oz(amount, unit_text)
-        return fl_oz / 33.8140227 if fl_oz is not None else None
-
-    if target in ("per gallon",):
-        fl_oz = convert_volume_to_fl_oz(amount, unit_text)
-        return fl_oz / 128 if fl_oz is not None else None
-
-    if target in ("per each", "each", "per item"):
-        # A bare number in TheMealDB commonly means a count (e.g. "2").
-        if not unit_text or any(word in unit_text for word in ("each", "whole", "piece", "pieces", "clove", "cloves", "lemon", "lime", "avocado", "pepper", "tortilla")):
-            return amount
-        return None
-
-    if target in ("per dozen", "dozen"):
-        if not unit_text or "egg" in unit_text:
-            return amount / 12
-        if "dozen" in unit_text:
-            return amount
-    return None
+    if kind != target_kind:
+        if kind == "volume" and target_kind == "weight" and "cup_g" in facts:
+            base = base / 8 * facts["cup_g"]
+        elif kind == "count" and target_kind == "weight" and "each_g" in facts:
+            size = next((f for word, f in SIZE_FACTORS.items() if word in unit_text), 1)
+            base = base * facts["each_g"] * size
+        elif kind == "weight" and target_kind == "count" and "each_g" in facts:
+            base = base / facts["each_g"]
+        elif kind == "volume" and target_kind == "count" and "fl_oz_per_each" in facts:
+            base = base / facts["fl_oz_per_each"]
+        elif kind == "weight" and target_kind == "volume":
+            base = base * _ML  # liquids sold by volume: treat 1 g as 1 ml
+        else:
+            return None
+    return base / target_size
 
 
 # Supplemental ingredient names and safe aliases. More specific names are checked first.
@@ -382,7 +477,7 @@ GEMINI_ALIASES = {
     "lemons": ["lemon"],
     "avocados": ["avocado"],
     "mushrooms": ["mushroom"],
-    "bell peppers": ["bell pepper", "capsicum"],
+    "bell peppers": ["bell pepper", "capsicum", "red pepper", "yellow pepper", "green pepper", "orange pepper"],
     "canned tomatoes": ["canned tomato", "diced tomatoes", "crushed tomatoes"],
     "tomato paste": ["tomato puree", "tomato purée", "tomato paste"],
     "olive oil": ["extra virgin olive oil", "olive oil"],
@@ -396,6 +491,70 @@ GEMINI_ALIASES = {
     "heavy cream": ["heavy cream", "whipping cream"],
     "flour tortillas": ["flour tortilla", "tortilla"],
     "dried oregano": ["oregano"],
+    "cornstarch": ["corn starch", "cornflour", "corn flour"],
+    "garlic": ["garlic clove", "garlic cloves"],
+    "chicken stock": ["chicken broth"],
+    "ginger": ["fresh ginger", "ginger root"],
+    "greek yogurt": ["greek yoghurt", "yogurt", "yoghurt", "plain yogurt", "natural yogurt"],
+    "sesame oil": ["sesame seed oil", "toasted sesame oil"],
+    "olives": ["black olives", "green olives", "kalamata olives", "pitted olives"],
+    "brown sugar": ["light brown sugar", "dark brown sugar", "soft brown sugar"],
+    "chili powder": ["chilli powder", "chile powder"],
+    "rice vinegar": ["rice wine vinegar"],
+    "green onions": ["green onion", "spring onion", "spring onions", "scallion", "scallions"],
+    "ground cumin": ["cumin", "cumin powder", "cumin seeds"],
+    "garlic powder": ["granulated garlic"],
+    "turmeric": ["ground turmeric", "turmeric powder"],
+    "allspice": ["ground allspice"],
+    "yeast": ["active dry yeast", "dried yeast", "instant yeast", "fast action yeast"],
+    "maple syrup": ["pure maple syrup"],
+    "mangoes": ["mango", "mangos"],
+    "sweetened condensed milk": ["condensed milk"],
+    "cucumber": ["cucumbers"],
+    "limes": ["lime"],
+    "fresh chillies": ["red chilli", "green chilli", "red chili", "green chili", "chilli", "chillies",
+                       "chili pepper", "chilli pepper", "jalapeno", "jalapenos"],
+    "feta": ["feta cheese"],
+    "fish sauce": [],
+    "radishes": ["radish"],
+    "rice noodles": ["rice noodle", "vermicelli rice noodles", "rice vermicelli", "rice stick noodles"],
+    "lettuce": ["iceberg lettuce", "romaine lettuce", "little gem lettuce", "baby lettuce leaves"],
+    "sesame seeds": ["sesame seed"],
+    "peanut butter": ["smooth peanut butter", "crunchy peanut butter"],
+    "peanuts": ["peanut", "roasted peanut", "roasted peanuts"],
+    "shallots": ["shallot"],
+    "parsley": ["fresh parsley", "flat leaf parsley", "flat-leaf parsley", "italian parsley", "curly parsley"],
+    "arugula": ["rocket", "baby arugula", "wild rocket"],
+}
+
+# Generic names that only count when they are the whole ingredient name ("oil", not "coconut oil").
+EXACT_ALIASES = {
+    "oil": "vegetable oil",
+    "cooking oil": "vegetable oil",
+    "neutral oil": "vegetable oil",
+    "pepper": "black pepper",
+    "ground pepper": "black pepper",
+}
+
+# Names that contain a priced word but are a different product (peanut butter is not butter).
+SUPPLEMENTAL_EXCLUSIONS = {
+    "butter": ["peanut butter", "almond butter", "butter beans"],
+    "onions": ["onion salt", "onion powder", "spring onion", "spring onions", "green onion", "green onions"],
+    "celery": ["celery salt", "celery seed", "celery seeds"],
+    "salt": ["onion salt", "celery salt", "garlic salt"],
+    "mustard": ["mustard seed", "mustard seeds", "mustard powder"],
+    "lemons": ["lemongrass", "lemon grass"],
+    "beans": ["green beans"],
+    "bell peppers": ["red pepper flakes", "roasted pepper", "roasted red pepper", "roasted peppers"],
+    "garlic": ["garlic salt", "garlic paste"],
+    "ginger": ["ground ginger", "ginger paste", "ginger cordial", "ginger ale", "ginger beer"],
+    "greek yogurt": ["frozen yogurt"],
+    "yeast": ["nutritional yeast"],
+    "fresh chillies": ["chilli flakes", "chili flakes", "chilli sauce", "chili sauce", "chilli paste",
+                       "chili paste", "chilli oil", "chili oil"],
+    "peanuts": ["peanut oil", "peanut butter"],
+    "limes": ["lime leaves", "lime leaf"],
+    "parsley": ["parsley flakes", "dried parsley"],
 }
 
 
@@ -408,34 +567,41 @@ def normalize_ingredient(value):
 def find_supplemental_record(ingredient_name, supplemental):
     name = normalize_ingredient(ingredient_name)
     prices = supplemental.get("prices", {})
-    candidates = []
-    for key in prices:
-        aliases = GEMINI_ALIASES.get(key, [])
-        candidates.append((key, [key] + aliases))
-    # Longest match first avoids matching "onions" before "red onions".
-    candidates.sort(key=lambda item: max(len(alias) for alias in item[1]), reverse=True)
-    for key, aliases in candidates:
-        for alias in aliases:
-            normalized_alias = normalize_ingredient(alias)
-            if normalized_alias and re.search(rf"\b{re.escape(normalized_alias)}\b", name):
-                return key, prices[key]
+    exact_key = EXACT_ALIASES.get(name)
+    if exact_key in prices:
+        return exact_key, prices[exact_key]
+    candidates = [
+        (normalize_ingredient(alias), key)
+        for key in prices
+        for alias in [key] + GEMINI_ALIASES.get(key, [])
+    ]
+    # Longest name first, across all entries, so "olive oil" wins over "oil"
+    # and "red onions" over "onions".
+    candidates.sort(key=lambda item: len(item[0]), reverse=True)
+    for alias, key in candidates:
+        if not alias or not re.search(rf"\b{re.escape(alias)}\b", name):
+            continue
+        if any(re.search(rf"\b{re.escape(normalize_ingredient(phrase))}\b", name)
+               for phrase in SUPPLEMENTAL_EXCLUSIONS.get(key, [])):
+            continue
+        return key, prices[key]
     return None, None
 
 
 def load_supplemental_prices():
-    data = load_json(GEMINI_PRICE_FILE, {"updated_month": None, "source": "Gemini-assisted web research", "prices": {}})
+    data = load_json(GEMINI_PRICE_FILE, {"updated_month": None, "source": "AI-assisted web research", "prices": {}})
     if not isinstance(data, dict) or not isinstance(data.get("prices"), dict):
-        return {"updated_month": None, "source": "Gemini-assisted web research", "prices": {}}
+        return {"updated_month": None, "source": "AI-assisted web research", "prices": {}}
     return data
 
 
-def calculate_record_cost(measure, price_record, supplemental=False):
-    """Calculate a cost only when the recipe quantity matches a known price unit."""
-    if supplemental:
-        quantity = convert_supplemental_quantity(measure, price_record.get("unit", ""))
-    else:
-        bls_unit = (price_record.get("unit", "") or "").lower().replace("per ", "", 1)
-        quantity = quantity_in_bls_unit(measure, "", bls_unit)
+def calculate_record_cost(measure, price_record, ingredient_name, priced_name=None):
+    """Calculate a cost only when the recipe quantity can be converted to the price unit.
+    priced_name (the matched price entry, e.g. "black pepper" for "pepper") is a second
+    name to look up conversion facts under."""
+    quantity = quantity_in_price_unit(measure, ingredient_name, price_record.get("unit", ""))
+    if quantity is None and priced_name:
+        quantity = quantity_in_price_unit(measure, priced_name, price_record.get("unit", ""))
     try:
         price = float(price_record.get("price"))
     except (TypeError, ValueError):
@@ -446,17 +612,24 @@ def calculate_record_cost(measure, price_record, supplemental=False):
 
 
 def ingredient_price(ingredient_name, measure, bls_cache=None, supplemental=None):
-    """Use BLS first; use supplemental Gemini research only if BLS cannot price it."""
+    """Use BLS first; use supplemental grocery research only if BLS cannot price it."""
     if bls_cache is None:
         bls_cache = load_price_cache()
     if supplemental is None:
         supplemental = load_supplemental_prices()
 
+    if re.fullmatch(r"((cold|warm|hot|boiling|ice|tap|lukewarm)\s+)?water|ice( cubes?)?|crushed ice",
+                    normalize_ingredient(ingredient_name)):
+        return {
+            "cost": 0.0, "price_item": None, "price_period": None, "price_source": "Free",
+            "price_source_detail": None, "price_url": None, "price_location": None
+        }
+
     series_id = find_bls_series(ingredient_name)
     if series_id:
         record = bls_cache.get("prices", {}).get(series_id)
         if record:
-            cost = calculate_record_cost(measure, record, supplemental=False)
+            cost = calculate_record_cost(measure, record, ingredient_name)
             if cost is not None:
                 return {
                     "cost": cost, "price_item": record.get("item_name"),
@@ -467,7 +640,7 @@ def ingredient_price(ingredient_name, measure, bls_cache=None, supplemental=None
 
     key, record = find_supplemental_record(ingredient_name, supplemental)
     if record:
-        cost = calculate_record_cost(measure, record, supplemental=True)
+        cost = calculate_record_cost(measure, record, ingredient_name, key)
         if cost is not None:
             return {
                 "cost": cost, "price_item": record.get("item_name", key),

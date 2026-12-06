@@ -60,8 +60,8 @@
                         <small>
                             {% if item.price_source == 'BLS' %}
                                 BLS average · {{ item.price_period }}
-                            {% else %}
-                                Supplemental · {{ item.price_source_detail }}
+                            {% elif item.price_source == 'Supplemental' %}
+                                Supplemental ·{{ item.price_source_detail }}
                                 {% if item.price_location %} · {{ item.price_location }}{% endif %}
                                 {% if item.price_url %}
                                     · <a href="{{ item.price_url }}" target="_blank" rel="noopener">Source</a>
