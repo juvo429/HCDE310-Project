@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, session
 import calendar
 import json
 import math
@@ -13,10 +13,11 @@ import requests
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "local-development-key")
+# Favorites and the meal plan live in each visitor's signed session cookie (no server storage),
+# so keep the cookie for a year instead of losing it when the browser closes.
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=365)
 
 DATA_DIR = os.path.dirname(os.path.abspath(__file__))
-FAVORITES_FILE = os.path.join(DATA_DIR, "favorites.json")
-PLAN_FILE = os.path.join(DATA_DIR, "meal_plan.json")
 PRICE_FILE = os.path.join(DATA_DIR, "ingredient_prices.json")
 GEMINI_PRICE_FILE = os.path.join(DATA_DIR, "supplemental_ingredient_prices.json")
 
@@ -184,8 +185,12 @@ def refresh_bls_prices(series_ids=None, force=False):
 
         if updated_prices != cache.get("prices", {}):
             cache = {"updated_month": current_month, "prices": updated_prices}
-            save_json(PRICE_FILE, cache)
             _price_cache = cache
+            try:
+                save_json(PRICE_FILE, cache)
+            except OSError:
+                # Read-only file systems (e.g. Vercel): keep the new prices in memory only.
+                pass
     except (requests.RequestException, ValueError, KeyError, TypeError):
         # Keep older cached values and let the rest of the app continue working.
         return cache
@@ -505,8 +510,12 @@ def meal_cost(meal):
     return round(sum(costs), 2) if costs else None
 
 def favorite_ids():
-    data = load_json(FAVORITES_FILE, {"meal_ids": []})
-    return data.get("meal_ids", [])
+    return list(session.get("favorites", []))
+
+
+def save_favorites(ids):
+    session["favorites"] = ids
+    session.permanent = True
 
 
 # Recipes and their costs rarely change, so keep them in memory while the app runs.
@@ -682,13 +691,12 @@ def details(meal_id):
 
 @app.route("/favorite/<meal_id>", methods=["POST"])
 def toggle_favorite(meal_id):
-    data = load_json(FAVORITES_FILE, {"meal_ids": []})
-    ids = data.setdefault("meal_ids", [])
+    ids = favorite_ids()
     if meal_id in ids:
         ids.remove(meal_id)
     else:
         ids.append(meal_id)
-    save_json(FAVORITES_FILE, data)
+    save_favorites(ids)
     # Save buttons call this in the background (no page reload) and get the new state back
     if request.accept_mimetypes.best == "application/json":
         return jsonify(saved=meal_id in ids)
@@ -719,9 +727,6 @@ def saved():
     return render_template("saved.html", meals=meals, costs=costs, favorites=ids, query=query)
 
 
-WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-
-
 def week_start(day):
     """Monday of the week containing `day`."""
     return day - timedelta(days=day.weekday())
@@ -736,26 +741,16 @@ def parse_date(value, default=None):
 
 def load_plan():
     """Meal plan keyed by real date: {"2026-12-01": ["52772", ...]}; list order = order in the day.
-    A plan saved in the old weekday format ({"Monday": [...]}) is moved onto this week's dates."""
-    data = load_json(PLAN_FILE, {})
+    Stored in the visitor's session cookie; returns a copy that is safe to change."""
+    data = session.get("plan", {})
     if not isinstance(data, dict):
         data = {}
-    if any(key in WEEKDAYS for key in data):
-        monday = week_start(date.today())
-        migrated = {}
-        for key, ids in data.items():
-            if key in WEEKDAYS:
-                if ids:
-                    migrated[(monday + timedelta(days=WEEKDAYS.index(key))).isoformat()] = list(ids)
-            else:
-                migrated[key] = ids
-        data = migrated
-        save_plan(data)
-    return data
+    return {key: list(ids) for key, ids in data.items()}
 
 
 def save_plan(data):
-    save_json(PLAN_FILE, {key: ids for key, ids in sorted(data.items()) if ids})
+    session["plan"] = {key: ids for key, ids in sorted(data.items()) if ids}
+    session.permanent = True
 
 
 @app.route("/plan", methods=["GET", "POST"])

@@ -7,7 +7,12 @@
 4. Run `py app.py`
 5. Open http://127.0.0.1:5000
 
-The app uses TheMealDB live API for meal search and recipe details. Favorite IDs and the meal plan persist locally in `favorites.json` and `meal_plan.json`.
+The app uses TheMealDB live API for meal search and recipe details. Favorite IDs and the meal plan are stored in each visitor's browser (a signed Flask session cookie that lasts a year), so every user has their own and nothing is written on the server.
+
+## Deploy on Vercel
+1. Import the repo in Vercel and set **Root Directory** to `meal_planner_app`. Vercel detects Flask from `app.py` automatically; no `vercel.json` is needed.
+2. Add an environment variable `FLASK_SECRET_KEY` set to a long random string (e.g. from `py -c "import secrets; print(secrets.token_hex(32))"`). Changing it later resets everyone's saved recipes and plans.
+3. Deploy.
 
 
 ## Cost estimates
