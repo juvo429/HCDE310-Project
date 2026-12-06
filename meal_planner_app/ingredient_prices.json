@@ -104,6 +104,22 @@
       "unit": "per lb",
       "period": "October 2026",
       "fetched_month": "2026-12"
+    },
+    "APU0000704211": {
+      "series_id": "APU0000704211",
+      "item_name": "Pork chops, center cut",
+      "price": 4.905,
+      "unit": "per lb",
+      "period": "May 2026",
+      "fetched_month": "2026-12"
+    },
+    "APU0000710212": {
+      "series_id": "APU0000710212",
+      "item_name": "Cheddar cheese, natural",
+      "price": 6.127,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-12"
     }
   }
 }
