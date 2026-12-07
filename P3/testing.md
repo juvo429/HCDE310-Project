@@ -34,7 +34,7 @@ Walk me through what you are doing as you go through the app. (e.g. "I'm searchi
 
 ### Feedback
 Ask users the following questions:
-1. were there any parts of the procedure that could be more clear?
+1. were there any parts of the procedure you had trouble understanding/completing? OR Was there one part that stood out to you as the most difficult part to complete?
 2. are there any features you would find helpful that you think we should consider adding to the app?
 
 ## Testing Results
