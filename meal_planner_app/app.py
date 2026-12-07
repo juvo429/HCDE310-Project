@@ -752,32 +752,76 @@ def filter_by_cost(meals, costs, max_cost):
     ]
 
 
-_filter_options_cache = {}
+_catalog_cache = {}
 
 
-def filter_options():
-    """Every meal type (TheMealDB category) and cuisine (area) used by its recipes, for the
-    search filter menus. TheMealDB's own area list has ~200 names, most with no recipes and
-    some spelled differently from the recipes ("Indian" vs "India"), so the menus are built
-    from the A-Z recipe lists instead. Fetched once and remembered."""
-    if not _filter_options_cache:
+def all_meals():
+    """Every TheMealDB recipe, from its A-Z (and 0-9) first-letter lists, with full details.
+    Name search (search.php?s=) stops at 25 results, so searching this list instead finds
+    every match (e.g. 64 "chicken" recipes, not 25). Fetched once a day and remembered."""
+    today_key = date.today().isoformat()
+    if today_key not in _catalog_cache:
         def by_letter(letter):
             response = requests.get(f"{MEALDB_API}/search.php", params={"f": letter}, timeout=12)
             response.raise_for_status()
             return response.json().get("meals") or []
 
         with ThreadPoolExecutor(max_workers=8) as pool:
-            meals = [meal for batch in pool.map(by_letter, "abcdefghijklmnopqrstuvwxyz") for meal in batch]
-        _filter_options_cache.update(options_in(meals))
-    return _filter_options_cache
+            batches = list(pool.map(by_letter, "abcdefghijklmnopqrstuvwxyz0123456789"))
+        meals = list({meal["idMeal"]: meal for batch in batches for meal in batch}.values())
+        for meal in meals:
+            _meal_cache.setdefault(meal["idMeal"], meal)
+        _catalog_cache.clear()
+        _catalog_cache[today_key] = meals
+    return _catalog_cache[today_key]
+
+
+def search_meals(query):
+    """Every recipe whose name contains the query. TheMealDB's own (max 25) results come
+    first, then the rest of the matches from the full recipe list."""
+    response = requests.get(f"{MEALDB_API}/search.php", params={"s": query}, timeout=12)
+    response.raise_for_status()
+    meals = response.json().get("meals") or []
+    try:
+        seen = {meal["idMeal"] for meal in meals}
+        meals += sorted(
+            (meal for meal in all_meals()
+             if query.lower() in (meal.get("strMeal") or "").lower() and meal["idMeal"] not in seen),
+            key=lambda meal: meal["strMeal"].lower(),
+        )
+    except (requests.RequestException, ValueError):
+        pass   # full list unavailable: show TheMealDB's first 25
+    for meal in meals:
+        _meal_cache.setdefault(meal["idMeal"], meal)
+    return meals
+
+
+def area_of(meal):
+    """A meal's cuisine, or "" when TheMealDB doesn't know it."""
+    area = meal.get("strArea") or ""
+    return "" if area == "Unknown" else area
 
 
 def options_in(meals):
-    """Meal types and cuisines that appear in these meals (filter menus for saved recipes)."""
+    """Meal types and cuisines that appear in these meals."""
     return {
         "categories": sorted({meal["strCategory"] for meal in meals if meal.get("strCategory")}),
-        "areas": sorted({meal["strArea"] for meal in meals if meal.get("strArea") not in (None, "", "Unknown")}),
+        "areas": sorted({area_of(meal) for meal in meals} - {""}),
     }
+
+
+def filter_menus(meals, category="", area=""):
+    """Menu choices that each lead to at least one of these meals: the meal type menu lists
+    types found among meals of the chosen cuisine, and the cuisine menu lists cuisines found
+    among meals of the chosen type. A chosen value that matches nothing is still listed,
+    so the menu shows it and it can be cleared."""
+    categories = options_in(filter_meals(meals, area=area))["categories"]
+    areas = options_in(filter_meals(meals, category=category))["areas"]
+    if category and category not in categories:
+        categories = sorted(categories + [category])
+    if area and area not in areas:
+        areas = sorted(areas + [area])
+    return {"categories": categories, "areas": areas}
 
 
 def filter_meals(meals, category="", area=""):
@@ -785,7 +829,7 @@ def filter_meals(meals, category="", area=""):
     return [
         meal for meal in meals
         if (not category or meal.get("strCategory") == category)
-        and (not area or meal.get("strArea") == area)
+        and (not area or area_of(meal) == area)
     ]
 
 
@@ -873,23 +917,17 @@ def search():
     meals, costs = [], {}
     options = {"categories": [], "areas": []}
     try:
-        options = filter_options()
-    except (requests.RequestException, ValueError):
-        pass   # the filter menus are left out; searching still works
-    try:
         if query:
-            response = requests.get(f"{MEALDB_API}/search.php", params={"s": query}, timeout=12)
-            response.raise_for_status()
-            meals = response.json().get("meals") or []
-            for meal in meals:
-                _meal_cache.setdefault(meal["idMeal"], meal)
+            meals = search_meals(query)
         else:
             # "View more" from the home page: the full recommended list
             meals = recommended_meals()[:24]
-        meals = filter_meals(meals, category, area)
         for meal in meals:
             costs[meal["idMeal"]] = cost_for(meal)
         meals = filter_by_cost(meals, costs, parse_price(max_cost))
+        # The menus only offer choices found in these results, so no choice comes up empty
+        options = filter_menus(meals, category, area)
+        meals = filter_meals(meals, category, area)
     except (requests.RequestException, ValueError):
         flash("Could not load recipes right now. Please try again.", "error")
     return render_template(
@@ -951,13 +989,13 @@ def saved():
                 costs[meal_id] = cost_for(meal)
         except requests.RequestException:
             pass
-    options = options_in(meals)
     query = request.args.get("q", "").strip()
     category = request.args.get("category", "").strip()
     area = request.args.get("area", "").strip()
     sort = request.args.get("sort", "")
     if query:
         meals = [meal for meal in meals if query.lower() in meal.get("strMeal", "").lower()]
+    options = filter_menus(meals, category, area)
     meals = sort_by_cost(filter_meals(meals, category, area), costs, sort)
     return render_template(
         "saved.html", meals=meals, costs=costs, favorites=ids, query=query,
@@ -1048,10 +1086,19 @@ def plan():
             "in_month": view == "week" or day.month == anchor.month,
         })
 
+    def total_of(some_days):
+        return round(sum(day["total"] or 0 for day in some_days), 2)
+
+    # Week view: the week's total. Month view: the month's total (its own days only),
+    # plus a total for each row of the calendar (a full Monday-Sunday week)
+    period_total = total_of([day for day in days if day["in_month"]])
+    week_totals = [total_of(days[i:i + 7]) for i in range(0, len(days), 7)]
+
     saved = [meals_by_id[meal_id] for meal_id in saved_ids if meal_id in meals_by_id]
     return render_template(
         "plan.html", view=view, anchor=anchor, label=label, days=days, today=today,
-        prev_date=prev_date, next_date=next_date, costs=costs, saved=saved, options=options_in(saved)
+        prev_date=prev_date, next_date=next_date, costs=costs, saved=saved, options=options_in(saved),
+        period_total=period_total, week_totals=week_totals
     )
 
 

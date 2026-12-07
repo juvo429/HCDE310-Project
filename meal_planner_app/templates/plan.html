@@ -8,7 +8,10 @@
     <!-- Calendar -->
     <section class="panel">
         <div class="plan-head">
-            <h1>My meal plan</h1>
+            <div class="plan-title">
+                <h1>My meal plan</h1>
+                <p class="period-total">{{ 'Week' if view == 'week' else 'Month' }} total <b>${{ '%.2f'|format(period_total) }}</b></p>
+            </div>
             <div class="controls">
                 <a class="outline-btn" href="{{ url_for('plan', view='week') }}">Today</a>
                 <div class="stepper">
@@ -60,6 +63,7 @@
         {% else %}
             <div class="month">
                 {% for day in days[:7] %}<div class="mhead">{{ day.date.strftime('%a') }}</div>{% endfor %}
+                <div class="mhead">Week</div>
                 {% for day in days %}
                 {% set long = day.date.strftime('%A, %B ') ~ day.date.day %}
                 <div class="mcell{{ ' out' if not day.in_month }}{{ ' is-today' if day.date == today }}" data-date="{{ day.key }}" data-label="{{ day.date.strftime('%a, %b ') ~ day.date.day }}">
@@ -76,6 +80,10 @@
                     <a class="more" href="{{ url_for('plan', view='week', date=day.key) }}">+{{ day.meals|length - 3 }} more</a>
                     {% endif %}
                 </div>
+                {% if loop.index is divisibleby 7 %}
+                {# Total for this row's Monday-Sunday week #}
+                <div class="mweek">${{ '%.2f'|format(week_totals[loop.index // 7 - 1]) }}</div>
+                {% endif %}
                 {% endfor %}
             </div>
         {% endif %}
@@ -103,7 +111,7 @@
             {% for meal in saved %}
             {% set cost = costs.get(meal.idMeal) %}
             <div class="mini" draggable="true" data-kind="saved" data-meal="{{ meal.idMeal }}" data-name="{{ meal.strMeal|lower }}"
-                 data-category="{{ meal.strCategory or '' }}" data-area="{{ meal.strArea or '' }}"
+                 data-category="{{ meal.strCategory or '' }}" data-area="{{ '' if meal.strArea == 'Unknown' else meal.strArea or '' }}"
                  data-cost="{{ cost if cost is not none else '' }}" data-order="{{ loop.index0 }}"
                  data-href="{{ url_for('details', meal_id=meal.idMeal) }}">
                 {{ mini_body(meal, costs) }}
@@ -166,12 +174,20 @@
         const sort = menu('sort').value;
         const list = document.getElementById('saved');
         const cards = [...list.querySelectorAll('.mini')];
+        const fits = (c, cat, ar) => c.dataset.name.includes(f)
+            && (!cat || c.dataset.category === cat) && (!ar || c.dataset.area === ar);
         let shown = 0;
         cards.forEach(c => {
-            const hit = c.dataset.name.includes(f) && (!category || c.dataset.category === category)
-                && (!area || c.dataset.area === area);
+            const hit = fits(c, category, area);
             c.hidden = !hit;
             shown += hit;
+        });
+        // Grey out menu choices that would match no saved recipe (given the search and the other menu)
+        filterBox.querySelectorAll('[name="category"] option[value=""] ~ option').forEach(o => {
+            o.disabled = o.value !== category && !cards.some(c => fits(c, o.value, area));
+        });
+        filterBox.querySelectorAll('[name="area"] option[value=""] ~ option').forEach(o => {
+            o.disabled = o.value !== area && !cards.some(c => fits(c, category, o.value));
         });
         // Price sort puts recipes without a price last; "Date saved" is the original order
         const price = c => c.dataset.cost === '' ? null : parseFloat(c.dataset.cost);
