@@ -279,3 +279,73 @@ Then it built:
 > generate the ai log based on this chat, reference the p2 ai use md
 
 **Claude:** Wrote this file in the same format as `P2/ai_use.md`.
+
+# Julie - AI use stage 4
+
+# Reflection
+This time around I used ai a lot to work through certain bugs and issues with the code. it was helpful but not every solution ai offered was the correct one. It helped to steer me into the right direction of things but there was some cases of going around and around in a circle.
+
+# Transcript
+Me: I'm getting a TypeError saying "must be real number, not NoneType" when I click on a search result. Can you help me figure out what's causing it?
+
+ChatGPT: This usually happens when the app tries to perform a calculation using a value that is None instead of a number. In your case, some ingredients may not have matching prices, so the total cost calculation receives a missing value. We should check how your cost calculation handles ingredients without prices instead of assuming every ingredient has a price.
+
+Me: I don't remember adding those error messages. Are you sure my Meal Budget app doesn't already have the same problem?
+
+ChatGPT: That's a good thing to check. We should look at your actual code rather than assume it has the same behavior as another version. The important part is finding where missing prices are handled and whether the app can display a recipe without crashing.
+
+Me: Can you find the specific code part or function that is easy to explain for my assignment?
+
+ChatGPT: Your search route is a good option because it has a clear purpose. It receives the user's search keyword and maximum cost, requests recipes from TheMealDB, calculates estimated costs, filters the results, and displays them. It's also a good example for explaining what happens when the input is empty or the API fails.
+
+Me: What does it mean by the team's diagram?
+
+ChatGPT: The team diagram is a visual explanation of how information moves through your app. For example, a user enters a search keyword, the Flask route receives it, the app requests data from TheMealDB, Python processes the results, and the website displays the recipes. You can also show where saved data is loaded and updated.
+
+Me: I only have the free Gemini model, and this app has to be usable by anybody using Python. I don't want to make it dependent on something people have to pay for.
+
+ChatGPT: Then we should avoid requiring a paid Gemini API. A better approach is to use your existing price data first and provide a fallback for ingredients that are not covered. We can keep the app usable without requiring users to have their own Gemini account or API subscription.
+
+Me: Can I also just directly input extra price data from Google Gemini combining information from the internet?
+
+ChatGPT: Yes. You can use Gemini to help research additional ingredient prices, review the information, and manually add verified entries to your supplemental JSON price file. That way, the app reads the saved data instead of making a live Gemini request every time someone searches for a recipe.
+
+Me: What if the ingredient quantities don't match the units in the BLS price data? For example, the recipe uses cups but the price is per pound.
+
+ChatGPT: That's an important limitation. The app shouldn't automatically assume that different units are interchangeable. We need appropriate conversions for ingredients where they're available, and we should avoid inventing conversions or prices. If a reliable conversion isn't available, the app should treat the estimate as unavailable or approximate.
+
+Me: I'm uploading things to Vercel right now. Instructions are telling me to add flask_secret_key under environment variables and set a long random string. What should I put for the value?
+
+ChatGPT: You can generate a secure random string using Python's secrets module. Since your app reads the environment variable as FLASK_SECRET_KEY, make sure the name matches exactly, including capitalization. Keep the value private and don't upload it to GitHub.
+
+Me: Do I do this in VS Code terminal?
+
+ChatGPT: Yes. You can run the Python command in the VS Code terminal, copy the generated value, and paste it into Vercel's environment variable settings. You don't need to put the secret directly into your Python source code.
+
+Me: The page says 404 NOT_FOUND. What does that mean?
+
+ChatGPT: A 404 means the requested page couldn't be found. With a Flask deployment, we should check whether Vercel is detecting the correct application file, whether the project root directory is set correctly, and whether the app's routes are being deployed. We should inspect the deployment logs before changing configuration unnecessarily.
+
+Me: My Root Directory is meal_planner_app. The framework preset is Other. Should I change it?
+
+ChatGPT: If Vercel is already detecting your Flask application, you can leave the framework preset as Other. The important part is that the Root Directory points to the folder containing app.py and requirements.txt. We shouldn't add unnecessary configuration if automatic Flask detection is working.
+
+Me: My team members are editing the project and there's this deployment error saying the commit author doesn't have contributing access to the project on Vercel.
+
+ChatGPT: This is a collaboration restriction, not necessarily a problem with your Flask code. Vercel's Hobby plan has limitations on deploying commits from collaborators on private repositories. We should consider whether the repository needs to remain private, whether the project owner can make the final commit, or whether a paid team plan is necessary.
+
+Me: How do I make it so that anyone can deploy it?
+
+ChatGPT: One approach is to make the GitHub repository public, after checking that it doesn't contain API keys, passwords, or other secrets. You can also add a Deploy with Vercel button to your README so other people can create their own deployment from your repository.
+
+Me: What if I wanted to add a login system for the Profile tab because there's nothing on the Profile tab?
+
+ChatGPT: We could add registration, login, and individual user profiles. Since your app is deployed on Vercel, we'd need persistent storage for user accounts and their saved information. Supabase is one option because it provides authentication and a hosted database, including a free plan.
+
+Me: Is it possible to do with Vercel only?
+
+ChatGPT: Vercel can host your Flask application, but it isn't a replacement for a persistent user database. You can use Vercel with an external service like Supabase to handle authentication and account storage.
+
+Me: Is Supabase completely free?
+
+ChatGPT: Supabase offers a free plan that includes authentication and database storage. It has usage limits and some restrictions, such as projects pausing after inactivity. For a student project, it can be a reasonable starting point without requiring a paid subscription.
