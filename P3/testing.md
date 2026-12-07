@@ -12,8 +12,9 @@ Tester C - University of Washington undergrad, living in off campus apartment
 ## Testing Procedure
 Testers are instructed to complete the a procedure without any guidance from us. They are instructed to walk through their thought process as they go through the steps, telling us what they are looking for/doing/anything they are confused about or having trouble with. Users should be able to navigate through the procedure in under 5 minutes.
 
-We will instruct users via the following information:
 ### Introduction 
+*Explain to testers:*
+
 This app is a meal planning and budgeting app created for university students on a budget. The app has the following features: 
 - Browse recipes
 - View recipe prices based on national average ingredient prices
@@ -31,6 +32,11 @@ Walk me through what you are doing as you go through the app. (e.g. "I'm searchi
 4. Do the same thing with searches for "chicken" and "pancakes"
 5. Go to the meal planner and create a meal plan for this Friday and Saturday using the recipes you have saved.
 
+### Feedback
+Ask users the following questions:
+1. were there any parts of the procedure that could be more clear?
+2. are there any features you would find helpful that you think we should consider adding to the app?
+
 ## Testing Results
 
 ### User A
@@ -38,11 +44,13 @@ Walk me through what you are doing as you go through the app. (e.g. "I'm searchi
 ### User B
 
 ### User C
-- Was able to succesfully navigate through procedure without any instructions. Had a quick moment of hesitation before figuring out drag and drop for meal planner.
+#### Procedure
+- User was able to succesfully navigate through procedure without any instructions. 
+- Quick moment of hesitation before figuring out drag and drop for meal planner, however did not make any comment on it.
+#### Feedback
 - suggested saved recipes number--trouble knowing if recipes were actually saving!
 - consider adding category and meal type filters to search function
 
+## Summary of Findings
 
-## Overall User Testing Results
-
-## Changes to the App Based on Testing
+## Implemented Changes Based on Findings
