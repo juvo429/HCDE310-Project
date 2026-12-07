@@ -33,8 +33,6 @@
                 {% for day in days %}
                 {% set short = day.date.strftime('%a, %b ') ~ day.date.day %}
                 <div class="day{{ ' is-today' if day.date == today }}{{ ' past' if day.date < today }}" data-date="{{ day.key }}" data-label="{{ short }}">
-                    <button type="button" class="madd" data-add="{{ day.key }}" data-label="{{ short }}"
-                            aria-label="Add a meal on {{ day.date.strftime('%A, %B ') ~ day.date.day }}" title="Add a meal">+</button>
                     <h2>
                         <span>{{ day.date.strftime('%A') }}</span>
                         <b>{% if loop.first or day.date.day == 1 %}{{ day.date.strftime('%b') }} {% endif %}{{ day.date.day }}</b>
@@ -52,6 +50,9 @@
                             {{ mini_body(meal, costs) }}
                         </div>
                         {% endfor %}
+                        {# Centered in the free space below the day's meals #}
+                        <button type="button" class="madd" data-add="{{ day.key }}" data-label="{{ short }}"
+                                aria-label="Add a meal on {{ day.date.strftime('%A, %B ') ~ day.date.day }}" title="Add a meal">+</button>
                     </div>
                 </div>
                 {% endfor %}
@@ -231,8 +232,9 @@
     function placeIndicator(drop, y) {
         const cards = [...drop.querySelectorAll('.mini')].filter(c => c !== drag.el);
         const before = cards.find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
-        if (indicator.parentNode === drop && indicator.nextElementSibling === before) return;
-        drop.insertBefore(indicator, before);
+        const next = before || drop.querySelector('.madd');   // never below the "+"
+        if (indicator.parentNode === drop && indicator.nextElementSibling === next) return;
+        drop.insertBefore(indicator, next);
     }
 
     function targetOf(e) {

@@ -815,10 +815,9 @@ footer {
 .saved-list .mini p { padding: 0; min-width: 0; font-size: 0.875rem; line-height: 1.25rem; }
 .saved-list .mini p small { font-size: 0.75rem; line-height: 1rem; }
 
-/* Week view "+" (top right of each day header; clicking anywhere in the day does the same) */
-.day { position: relative; }
-.day > .madd { position: absolute; top: 8px; right: 8px; z-index: 1; }
-.day:hover > .madd { opacity: 1; }
+/* Week view "+": centered in the free space of each day (clicking anywhere in the day does the same) */
+.drop > .madd { flex-shrink: 0; margin: auto; }
+.day:hover .madd { opacity: 1; }
 .day .drop, .mcell { cursor: pointer; }
 .day:hover .drop { background: rgba(241, 240, 228, 0.35); }
 
