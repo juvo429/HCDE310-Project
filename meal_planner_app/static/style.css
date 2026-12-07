@@ -116,6 +116,10 @@ p { text-wrap: pretty; }
 .search-bar input { flex: 1; min-width: 0; border: none; outline: none; background: none; }
 .search-bar input::placeholder { color: var(--muted); }
 
+/* Invisible submit button so Enter submits the nav search (kept rendered: some browsers
+   skip a display:none button when Enter is pressed) */
+.enter-submit { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+
 /* Max price box (nav and home hero) */
 .price-box {
   display: flex;
@@ -855,4 +859,112 @@ footer {
   *, *::before, *::after { transition-duration: 200ms !important; scroll-behavior: auto !important; }
   .card, .card:hover, .card:active, .card:hover .card-img img, .mini:hover, .mini:active,
   .outline-btn:active, .icon-btn:active, .back:hover, .card .save:hover, .card .save:active { transform: none !important; }
+}
+
+/* ---------- Liquid glass ----------
+   Translucent, blurred surfaces with a bright top edge, over a soft sage and cream backdrop.
+   Everything glass-related lives in this block; delete it to go back to flat surfaces. */
+:root {
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5));
+  --glass-bg-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.78));
+  --glass-inset: rgba(250, 249, 242, 0.55);      /* panels inside glass (was solid --bg) */
+  --glass-inset-hover: rgba(241, 240, 228, 0.75);
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --glass-blur: blur(24px) saturate(1.6);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),      /* light catching the top edge */
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 2px rgba(var(--shadow), 0.04),
+    0 12px 32px rgba(var(--shadow), 0.08);
+}
+
+/* The backdrop the glass blurs: soft sage and cream light, fixed behind the page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 38% at 12% 8%, rgba(157, 174, 143, 0.55), transparent 70%),
+    radial-gradient(38% 34% at 88% 18%, rgba(213, 221, 204, 0.85), transparent 70%),
+    radial-gradient(46% 40% at 78% 88%, rgba(157, 174, 143, 0.4), transparent 70%),
+    radial-gradient(40% 36% at 18% 82%, rgba(233, 225, 200, 0.7), transparent 70%),
+    var(--bg);
+}
+
+/* Big surfaces */
+.nav, .page, .panel, .search-hero {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+.nav { background: var(--glass-bg-strong); }
+
+/* Menus that sit on top of content need to stay easy to read */
+.picker {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow), 0 16px 40px rgba(var(--shadow), 0.14);
+}
+
+.flash {
+  background: rgba(233, 238, 227, 0.7);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Inputs: frosted, brighter on focus */
+.search-bar, .price-box {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(213, 221, 204, 0.9);
+  box-shadow: inset 0 1px 2px rgba(var(--shadow), 0.06);
+}
+.search-bar:focus-within, .price-box:focus-within {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 2px rgba(var(--shadow), 0.06), 0 0 0 3px var(--sage-tint);
+}
+
+/* Glass pills floating on photos: the photo shows through, blurred */
+.card .save, .card-img .pill, .today-row .order, .mini .remove {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  -webkit-backdrop-filter: blur(12px) saturate(1.8);
+  backdrop-filter: blur(12px) saturate(1.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(var(--shadow), 0.18);
+}
+.card .save:hover, .mini .remove:hover { background: var(--primary); border-color: var(--primary); }
+
+/* Buttons: a soft sheen on the solid button, frosted fill on the outline one */
+.outline-btn { background: rgba(255, 255, 255, 0.35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+.outline-btn.solid {
+  background: linear-gradient(180deg, #5A6250, var(--primary));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(var(--shadow), 0.2);
+}
+.outline-btn:hover { background: var(--primary); }
+.outline-btn.solid:hover { background: linear-gradient(180deg, #4B5242, #3B4134); }
+.icon-btn.active { background: rgba(233, 238, 227, 0.8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+
+/* Panels inside glass become see-through too, instead of solid cream */
+.empty, .mini, .date-picker, .seg, .day h2, .mhead, .ph-block { background: var(--glass-inset); }
+.mini:hover, .ingredients li:hover, .steps li:hover { background: var(--glass-inset-hover); }
+.seg a[aria-current="true"] { background: rgba(255, 255, 255, 0.85); box-shadow: inset 0 1px 0 #fff, 0 1px 4px rgba(var(--shadow), 0.12); }
+
+/* No blur support, or the user asked for less transparency: solid surfaces */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav, .page, .panel, .search-hero, .picker { background: var(--white); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body::before { display: none; }
+  .nav, .page, .panel, .search-hero, .picker {
+    background: var(--white);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .card .save, .card-img .pill, .today-row .order, .mini .remove { background: rgba(255, 255, 255, 0.92); }
 }

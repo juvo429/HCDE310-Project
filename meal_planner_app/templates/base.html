@@ -27,6 +27,8 @@
             </label>
 
             {{ price_input(request.args.get('max_cost', '') if on_search else '') }}
+            {# With two text boxes, browsers only submit on Enter if the form has a submit button #}
+            <button type="submit" class="enter-submit" tabindex="-1" aria-hidden="true"></button>
         </form>
         {% endif %}
 
