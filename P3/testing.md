@@ -38,6 +38,10 @@ Walk me through what you are doing as you go through the app. (e.g. "I'm searchi
 ### User B
 
 ### User C
+- Was able to succesfully navigate through procedure without any instructions. Had a quick moment of hesitation before figuring out drag and drop for meal planner.
+- suggested saved recipes number--trouble knowing if recipes were actually saving!
+- consider adding category and meal type filters to search function
+
 
 ## Overall User Testing Results
 
