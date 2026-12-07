@@ -1,11 +1,34 @@
 # Meal Budget Flask App
 
 ## Run on Windows
-1. Install Python if needed.
-2. Open a terminal in this folder.
-3. Run `py -m pip install -r requirements.txt`
-4. Run `py app.py`
-5. Open http://127.0.0.1:5000
+1. Install Python and VS Code if needed.
+2. Clone the GitHub repository here: https://github.com/juvo429/HCDE310-Project.git
+    - Click on the green "Code" button and copy the HTTPS URL.
+    - In VS Code: Ctrl+Shift+P 
+    - Type `Git: Clone`
+    - Paste the URL you just copied.
+    - Pick a place to keep it (for example, Documents).
+    - Open the repo when VS Code asks.
+    - If VS Code asks you to sign in to GitHub, allow it.
+3. Open a terminal in this folder. (Make sure it says 'HCDE310-Project/meal_planner_app', if you're only in HCDE310-Project then run `cd meal_planner_app`)
+4. Run `py -m pip install -r requirements.txt` to install the required packages.
+5. Run `py app.py` 
+6. Open http://127.0.0.1:5000
+
+## Run on Mac
+1. Install Python 3 and VS Code if needed.
+2. Clone the GitHub repository here: https://github.com/juvo429/HCDE310-Project.git
+    - Click on the green "Code" button and copy the HTTPS URL.
+    - In VS Code: Cmd+Shift+P 
+    - Type `Git: Clone`
+    - Paste the URL you just copied.
+    - Pick a place to keep it (for example, Documents).
+    - Open the repo when VS Code asks.
+    - If VS Code asks you to sign in to GitHub, allow it.
+3. Open a terminal in this folder. (Make sure it says 'HCDE310-Project\meal_planner_app', if you're only in HCDE310-Project then run `cd meal_planner_app`)
+4. Run `python3 -m pip install -r requirements.txt` to install the required packages.
+5. Run `python3 app.py` 
+6. Open http://127.0.0.1:5000
 
 The app uses TheMealDB live API for meal search and recipe details. Favorite IDs and the meal plan are stored in each visitor's browser (a signed Flask session cookie that lasts a year), so every user has their own and nothing is written on the server.
 
