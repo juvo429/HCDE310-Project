@@ -33,7 +33,6 @@ Our depth item is the meal-planning calendar. Users can view their plan by week 
 AI was used to help build and refine parts of the app, while our team reviewed the changes, tested the app, and made adjustments based on how we wanted the features and design to work.
 
 ## Limitations and next steps
-
 One limitation our app has is that BLS only provides average prices for select food items, which means some specific ingredients from TheMealDB are missing. BLS prices are also U.S. city averages rather than prices from a specific grocery store, so our estimated meal costs will not necessarily match the prices a user sees when shopping.
 
 Another limitation is that our supplemental ingredient list cannot cover every possible ingredient from TheMealDB. If an ingredient cannot be matched to either BLS or the supplemental list, that ingredient is left out of the estimated meal cost rather than having the app guess a price. This means some meals may have incomplete cost estimates.
@@ -41,10 +40,17 @@ Another limitation is that our supplemental ingredient list cannot cover every p
 ## Important Next Step
 1. Improve the ingredient price data, by finding a better way to retrieve current grocery prices. This would help make our estimated meal costs more accurate and keep the prices from becoming outdated.
 
-2. Expand ingredient coverage. Another next step would be finding prices for more of the ingredients from TheMealDB so that fewer ingredients are left out of the estimated meal cost.
+### Expand ingredient coverage. 
+Another next step would be finding prices for more of the ingredients from TheMealDB so that fewer ingredients are left out of the estimated meal cost.
 
-3. Make improvements based on user testing. [Add the specific change your testers suggested here.]
+### Make improvements based on user testing. 
+
+1. Meal Plan - Add a 2nd method for users to add recipes to their calendar via clicking into the day and adding a recipe via a pop up.
+
+2. Searching - Add filters for searching based on meal type and cuisine type as listed in the API.
+
+3. Saved Meals - Add the same filters from searching when viewing saved meals, as well as a way to sort through saved meals via price point.
 
 ## Demo Video link
 
-[Add demo video link]
+![Demo Video](./P3/app-recording.mp4)
