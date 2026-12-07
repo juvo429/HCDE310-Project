@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import mini_body, price_text %}
+{% from '_macros.html' import mini_body, price_text, meal_filters, sort_select %}
 
 {% block title %}My meal plan · Meal Budget{% endblock %}
 
@@ -31,7 +31,10 @@
         {% if view == 'week' %}
             <div class="week">
                 {% for day in days %}
-                <div class="day{{ ' is-today' if day.date == today }}{{ ' past' if day.date < today }}" data-date="{{ day.key }}">
+                {% set short = day.date.strftime('%a, %b ') ~ day.date.day %}
+                <div class="day{{ ' is-today' if day.date == today }}{{ ' past' if day.date < today }}" data-date="{{ day.key }}" data-label="{{ short }}">
+                    <button type="button" class="madd" data-add="{{ day.key }}" data-label="{{ short }}"
+                            aria-label="Add a meal on {{ day.date.strftime('%A, %B ') ~ day.date.day }}" title="Add a meal">+</button>
                     <h2>
                         <span>{{ day.date.strftime('%A') }}</span>
                         <b>{% if loop.first or day.date.day == 1 %}{{ day.date.strftime('%b') }} {% endif %}{{ day.date.day }}</b>
@@ -58,7 +61,7 @@
                 {% for day in days[:7] %}<div class="mhead">{{ day.date.strftime('%a') }}</div>{% endfor %}
                 {% for day in days %}
                 {% set long = day.date.strftime('%A, %B ') ~ day.date.day %}
-                <div class="mcell{{ ' out' if not day.in_month }}{{ ' is-today' if day.date == today }}" data-date="{{ day.key }}">
+                <div class="mcell{{ ' out' if not day.in_month }}{{ ' is-today' if day.date == today }}" data-date="{{ day.key }}" data-label="{{ day.date.strftime('%a, %b ') ~ day.date.day }}">
                     <div class="mcell-top">
                         <a class="mdate" href="{{ url_for('plan', view='week', date=day.key) }}" aria-label="Open week of {{ long }}" title="Open this week">{{ day.date.day }}</a>
                         <button type="button" class="madd" data-add="{{ day.key }}" data-label="{{ day.date.strftime('%a, %b ') ~ day.date.day }}"
@@ -86,13 +89,21 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
                 <input type="search" id="saved-filter" placeholder="Search" aria-label="Search saved recipes">
             </label>
-            <button type="button" class="filter" aria-label="filter">
+            <button type="button" class="filter" id="filter-btn" aria-label="Filter and sort" title="Filter and sort"
+                    aria-expanded="false" aria-controls="sidebar-filters">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 20 10 18 10 12.5"/></svg>
             </button>
         </div>
+        <div class="sidebar-filters" id="sidebar-filters" hidden>
+            {{ meal_filters(options) }}
+            {{ sort_select() }}
+        </div>
         <div class="saved-list" id="saved">
             {% for meal in saved %}
+            {% set cost = costs.get(meal.idMeal) %}
             <div class="mini" draggable="true" data-kind="saved" data-meal="{{ meal.idMeal }}" data-name="{{ meal.strMeal|lower }}"
+                 data-category="{{ meal.strCategory or '' }}" data-area="{{ meal.strArea or '' }}"
+                 data-cost="{{ cost if cost is not none else '' }}" data-order="{{ loop.index0 }}"
                  data-href="{{ url_for('details', meal_id=meal.idMeal) }}">
                 {{ mini_body(meal, costs) }}
             </div>
@@ -104,13 +115,13 @@
     </aside>
 </div>
 
-<!-- Month view "+" picker -->
+<!-- "Add a meal" pop-up: opened by clicking a day (week or month view) or its "+" button -->
 <div class="picker" id="picker" hidden>
     <h3 id="picker-title"></h3>
     {% if saved %}
     <form method="post" action="{{ url_for('plan') }}">
         <input type="hidden" name="date" id="picker-date">
-        <input type="hidden" name="view" value="month">
+        <input type="hidden" name="view" value="{{ view }}">
         <ul>
             {% for meal in saved %}
             <li><button name="meal_id" value="{{ meal.idMeal }}">{{ meal.strMeal }}<span>{{ price_text(costs.get(meal.idMeal)) }}</span></button></li>
@@ -132,28 +143,64 @@
     document.addEventListener('click', e => {
         if (e.target.closest('form')) return;   // remove buttons, picker choices
         const add = e.target.closest('[data-add]');
-        if (add) return openPicker(add);
+        if (add) return openPicker(add.dataset.add, add.dataset.label, add);
         const card = e.target.closest('.mini[data-href]');
-        if (card) location.href = card.dataset.href;
+        if (card) return void (location.href = card.dataset.href);
+        if (e.target.closest('a, button')) return;   // date links, "+N more"
+        // Clicking anywhere else in a day opens the pop-up under that day's "+" button
+        const day = e.target.closest('.day, .mcell');
+        if (day) openPicker(day.dataset.date, day.dataset.label, day.querySelector('[data-add]'));
     });
 
-    /* ---------- Saved Recipes search ---------- */
+    /* ---------- Saved Recipes search, filters and sort ---------- */
     const filterEl = document.getElementById('saved-filter');
-    filterEl.addEventListener('input', () => {
+    const filterBtn = document.getElementById('filter-btn');
+    const filterBox = document.getElementById('sidebar-filters');
+    const menu = name => filterBox.querySelector(`[name="${name}"]`);
+
+    function applySaved() {
         const f = filterEl.value.trim().toLowerCase();
-        const cards = document.querySelectorAll('#saved .mini');
+        const category = menu('category')?.value || '';
+        const area = menu('area')?.value || '';
+        const sort = menu('sort').value;
+        const list = document.getElementById('saved');
+        const cards = [...list.querySelectorAll('.mini')];
         let shown = 0;
-        cards.forEach(c => { const hit = c.dataset.name.includes(f); c.hidden = !hit; shown += hit; });
-        document.getElementById('no-match').hidden = !cards.length || shown > 0;
+        cards.forEach(c => {
+            const hit = c.dataset.name.includes(f) && (!category || c.dataset.category === category)
+                && (!area || c.dataset.area === area);
+            c.hidden = !hit;
+            shown += hit;
+        });
+        // Price sort puts recipes without a price last; "Date saved" is the original order
+        const price = c => c.dataset.cost === '' ? null : parseFloat(c.dataset.cost);
+        cards.sort((a, b) => {
+            if (sort) {
+                const pa = price(a), pb = price(b);
+                if (pa === null || pb === null) { if (pa !== pb) return pa === null ? 1 : -1; }
+                else if (pa !== pb) return sort === 'price_asc' ? pa - pb : pb - pa;
+            }
+            return a.dataset.order - b.dataset.order;
+        });
+        const noMatch = document.getElementById('no-match');
+        cards.forEach(c => list.insertBefore(c, noMatch));
+        noMatch.hidden = !cards.length || shown > 0;
+        filterBtn.classList.toggle('active', Boolean(category || area || sort));
+    }
+    filterEl.addEventListener('input', applySaved);
+    filterBox.addEventListener('change', applySaved);
+    filterBtn.addEventListener('click', () => {
+        filterBox.hidden = !filterBox.hidden;
+        filterBtn.setAttribute('aria-expanded', String(!filterBox.hidden));
     });
 
-    /* ---------- Month view "+" picker ---------- */
-    function openPicker(btn) {
-        document.getElementById('picker-title').textContent = 'Add to ' + btn.dataset.label;
+    /* ---------- "Add a meal" pop-up ---------- */
+    function openPicker(date, label, anchor) {
+        document.getElementById('picker-title').textContent = 'Add to ' + label;
         const dateInput = document.getElementById('picker-date');
-        if (dateInput) dateInput.value = btn.dataset.add;
+        if (dateInput) dateInput.value = date;
         picker.hidden = false;
-        const r = btn.getBoundingClientRect();
+        const r = anchor.getBoundingClientRect();
         const left = Math.min(Math.max(8, r.right - picker.offsetWidth), window.innerWidth - picker.offsetWidth - 8);
         picker.style.left = left + window.scrollX + 'px';
         picker.style.top = r.bottom + window.scrollY + 6 + 'px';
@@ -161,7 +208,7 @@
     }
     const closePicker = () => { picker.hidden = true; };
     document.addEventListener('mousedown', e => {
-        if (!picker.hidden && !picker.contains(e.target) && !e.target.closest('[data-add]')) closePicker();
+        if (!picker.hidden && !picker.contains(e.target) && !e.target.closest('[data-add], .day, .mcell')) closePicker();
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
 

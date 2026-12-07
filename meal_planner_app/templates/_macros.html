@@ -10,6 +10,31 @@
        autocomplete="off" placeholder="Any" aria-label="Maximum price in dollars"></label>
 {% endmacro %}
 
+{# Meal type (TheMealDB category) and cuisine (area) menus; a blank choice means any #}
+{% macro meal_filters(options, category='', area='') %}
+{% if options.categories %}
+<select class="select" name="category" aria-label="Meal type">
+    <option value="">All meal types</option>
+    {% for name in options.categories %}<option{{ ' selected' if name == category }}>{{ name }}</option>{% endfor %}
+</select>
+{% endif %}
+{% if options.areas %}
+<select class="select" name="area" aria-label="Cuisine">
+    <option value="">All cuisines</option>
+    {% for name in options.areas %}<option{{ ' selected' if name == area }}>{{ name }}</option>{% endfor %}
+</select>
+{% endif %}
+{% endmacro %}
+
+{# Saved recipes order: as saved, or by estimated price #}
+{% macro sort_select(value='') %}
+<select class="select" name="sort" aria-label="Sort">
+    <option value="">Date saved</option>
+    <option value="price_asc"{{ ' selected' if value == 'price_asc' }}>Price: low to high</option>
+    <option value="price_desc"{{ ' selected' if value == 'price_desc' }}>Price: high to low</option>
+</select>
+{% endmacro %}
+
 {% macro bookmark_icon() -%}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-5-6 5z"/></svg>
 {%- endmacro %}

@@ -120,6 +120,14 @@
       "unit": "per lb",
       "period": "October 2026",
       "fetched_month": "2026-12"
+    },
+    "APU0000703112": {
+      "series_id": "APU0000703112",
+      "item_name": "Ground beef, 100% beef",
+      "price": 6.755,
+      "unit": "per lb",
+      "period": "October 2026",
+      "fetched_month": "2026-12"
     }
   }
 }

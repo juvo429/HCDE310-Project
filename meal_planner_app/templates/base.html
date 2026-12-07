@@ -27,6 +27,10 @@
             </label>
 
             {{ price_input(request.args.get('max_cost', '') if on_search else '') }}
+            {# A new search from the results page keeps the meal type / cuisine filters #}
+            {% if on_search %}{% for key in ('category', 'area') if request.args.get(key) %}
+            <input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">
+            {% endfor %}{% endif %}
             {# With two text boxes, browsers only submit on Enter if the form has a submit button #}
             <button type="submit" class="enter-submit" tabindex="-1" aria-hidden="true"></button>
         </form>

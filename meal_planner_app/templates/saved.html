@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import recipe_card %}
+{% from '_macros.html' import recipe_card, meal_filters, sort_select %}
 
 {% block title %}Saved recipes · Meal Budget{% endblock %}
 
@@ -10,13 +10,20 @@
         <span class="count">{{ meals|length }} saved</span>
     </div>
 
-    <form class="saved-search" method="get">
+    {% if favorites %}
+    {# Changing a menu reloads the page; the search box also submits with Enter or the button #}
+    <form class="saved-search" method="get" data-autosubmit>
         <label class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
             <input type="search" name="q" value="{{ query }}" placeholder="Search saved recipes" aria-label="Search saved recipes">
         </label>
         <button class="outline-btn">Search</button>
+        <div class="filters">
+            {{ meal_filters(options, category, area) }}
+            {{ sort_select(sort) }}
+        </div>
     </form>
+    {% endif %}
 
     {% if meals %}
     <div class="grid">
@@ -24,6 +31,8 @@
             {{ recipe_card(meal, costs, favorites) }}
         {% endfor %}
     </div>
+    {% elif favorites %}
+    <p class="empty">No saved recipes match.</p>
     {% else %}
     <p class="empty">No saved recipes yet. Browse and bookmark meals you want to keep.</p>
     <p style="margin-top: 16px"><a class="outline-btn solid" href="{{ url_for('search') }}">Browse meals</a></p>

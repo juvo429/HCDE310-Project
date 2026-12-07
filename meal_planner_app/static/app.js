@@ -25,6 +25,12 @@ document.addEventListener('submit', async e => {
   }
 });
 
+/* Filter and sort menus (search results, Saved page) apply as soon as one is changed */
+document.addEventListener('change', e => {
+  const form = e.target.closest('form[data-autosubmit]');
+  if (form && e.target.matches('select')) form.requestSubmit();
+});
+
 /* Max price boxes (the nav, plus the home page hero) stay in sync and remember the last
    price typed. Blank means no price limit, and a blank box isn't sent with the search. */
 (function () {

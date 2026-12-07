@@ -3,28 +3,21 @@
 {% block title %}Profile · Meal Budget{% endblock %}
 
 {% block content %}
-{# Placeholder: grey shapes stand in for profile details until accounts exist #}
+{# Prototype only: made-up user details, and the sign out button does nothing (no accounts yet) #}
 <section class="page profile">
     <div class="page-head">
         <h1>Profile</h1>
+        <button type="button" class="outline-btn">Sign out</button>
     </div>
 
-    <div class="profile-top" aria-hidden="true">
-        <div class="ph-avatar"></div>
-        <div class="ph-lines">
-            <span class="ph" style="width: 180px; height: 16px"></span>
-            <span class="ph" style="width: 120px"></span>
+    <div class="profile-top">
+        <div class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
         </div>
-    </div>
-
-    <div class="profile-grid" aria-hidden="true">
-        {% for widths in [(140, 220), (110, 260), (160, 200)] %}
-        <div class="ph-block">
-            <span class="ph" style="width: {{ widths[0] }}px; height: 14px"></span>
-            <span class="ph" style="width: {{ widths[1] }}px"></span>
-            <span class="ph" style="width: {{ widths[1] - 60 }}px"></span>
+        <div class="profile-name">
+            <h2>Student Name</h2>
+            <p>@hcde310student</p>
         </div>
-        {% endfor %}
     </div>
 </section>
 {% endblock %}
