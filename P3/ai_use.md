@@ -14,7 +14,7 @@ Claude added a button in the top row of the calendar next to the date, however i
 
 This was honestly just another reminder that Claude isn't going to be as good at design as we are! And, I also should have added more detail to the instructions, or sent a sketch of what I wanted. After sending another prompt, I got the (+) button into the actual list section of the column.
 
-# Chat Log:
+# Chat Log from Claude chat in VS Code:
 
 ## 1. Running the app
 
